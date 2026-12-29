@@ -85,6 +85,8 @@ export function prepare(rows) {
   for(const r of rows) {
     if(!r||['id','ticker','category','at','settled'].some(k=>typeof r[k]!=='string'||!r[k])||
        !book(r.yes,r.no)||![0,1].includes(r.outcome)||!(ms(r.at)<ms(r.settled))||
+       (r.close!=null&&!(ms(r.at)<ms(r.close)))||
+       (r.open_time!=null&&!(ms(r.open_time)<ms(r.at)))||
        (r.fee_rate!=null&&(!Number.isFinite(r.fee_rate)||r.fee_rate<0||r.fee_rate>1))||
        ids.has(r.ticker)) throw Error('Missing, duplicate or invalid contract '+(r?.ticker||''))
     ids.add(r.ticker)
@@ -273,4 +275,20 @@ export function signals(history,snapshot,settings={},bankroll,exposure=0) {
     if(pick){out.push(pick.t);exposure=cents(exposure+pick.t.cost)}
   }
   return out
+}
+
+// A descriptive, seeded resampling diagnostic. This preserves within-day
+// dependence, not serial dependence, and does not re-size earlier positions.
+export function dailyRange(trades) {
+  if(!trades.length)return null
+  const daily=new Map()
+  for(const t of trades) {
+    const day=new Date(t.settled).toISOString().slice(0,10)
+    daily.set(day,(daily.get(day)||0)+t.pnl)
+  }
+  let seed=42
+  const days=[...daily.values()]
+  const pick=()=>Math.floor(((seed=(1664525*seed+1013904223)>>>0)/4294967296)*days.length)
+  const q=Array.from({length:5000},()=>days.reduce(sum=>sum+days[pick()],0)).sort((a,b)=>a-b)
+  return {days:days.length,low:cents(q[125]),high:cents(q[4875])}
 }

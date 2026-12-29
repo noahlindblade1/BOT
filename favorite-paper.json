@@ -1,0 +1,9 @@
+{
+  "model": "favorite",
+  "bankroll": 500,
+  "kelly": 0.25,
+  "minEdge": 0.02,
+  "cap": 10,
+  "slip": 0.01,
+  "maxExposure": 0.2
+}

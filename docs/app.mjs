@@ -1,4 +1,4 @@
-import {backtest,research,models,defaults,validate} from './engine.mjs'
+import {backtest,dailyRange,research,models,defaults,validate} from './engine.mjs'
 
 const $=x=>document.querySelector(x), main=$('#main'), dialog=$('#dialog')
 const icons={
@@ -122,6 +122,7 @@ function overview(){
   ${line('Kelly fraction',amount(rule.kelly,2)+'×')}${line('Min. edge after costs',cent(rule.minEdge))}${line('Per-trade cap',money(rule.cap))}${line('Slippage per contract',cent(rule.slip))}${line('Total fees',money(s.fees))}
   <div class="rule"></div><div class="row">${link('models','Compare models')}${btn('help','Method','help','link')}</div>
   </section></div>
+  ${full&&extra.range?`<section class="box pad gap copy"><div class="row"><h2>How reliable was the gain?</h2>${tag('Exploratory','warn')}</div><p class="descr">Resampling ${extra.range.days} settlement days 5,000 times gave a middle 95% P&amp;L range of <strong>${cash(extra.range.low)} to ${cash(extra.range.high)}</strong>. This range includes a loss. It assumes independent days and does not account for model selection. In the original final period, adding 1¢ of slippage changed the result from ${cash(extra.originalWindow.pnl)} to ${cash(extra.originalStress.pnl)}.</p></section>`:''}
   <section class="box gap">${head('Performance by category',`${cnt(s.markets)} scored contracts · ${cats.filter(c=>c.markets).length} categories in this period`,extra?link('models','View analysis'):segmentSwitch())}
   ${table(['Category','Contracts','Trades','Win rate','Staked','Net profit','ROI'],cats.map((c,i)=>`<tr><td><div class="grp"><span class="dot" style="color:${colors[i%colors.length]}"></span>${esc(c.category)}</div></td><td><div class="barGroup"><div class="bar"><i style="width:${100*c.markets/most}%;background:${colors[i%colors.length]}"></i></div>${cnt(c.markets)}</div></td><td>${c.count}</td><td>${pct(c.count?c.wins/c.count:null)}</td><td>${money(c.cost)}</td><td class="${tone(c.pnl)}">${cash(c.pnl)}</td><td class="${tone(c.pnl)}">${pct(c.cost?c.pnl/c.cost:null)}</td></tr>`))}
   <div class="explain">ROI uses total dollars staked. Return uses starting bankroll. ${full?'This is a retrospective check. The rule was chosen after inspecting the data.':tested()?'The test period was excluded from model selection.':`${s.unsettled} open trades excluded from validation P&L.`} All dates are UTC.</div></section>
@@ -195,8 +196,8 @@ function fillTrades(){
 function logPage(){
   const p=ledger
   return heading('Paper trading log',p?`Last update ${dt(p.as_of,true,true)} UTC · ${p.positions.length} positions`:'Local journal · No exchange account connected',fileBtn()+(p?buttonExport():''))+
-  (p?`<div class="grid metrics">${metric('Bankroll',money(p.bankroll),'Including open cost','wallet',0)}${metric('Realized P&L',cash(p.realized),'Settled trades','trend',1)}${metric('Open exposure',money(p.exposure),'Capital committed','layers',2)}${metric('Cash',money(p.cash),'Available to allocate','wallet',3)}</div>${tradeTable(p.positions,'Paper positions')}`:`<section class="box pad gap copy"><h2>Run the paper bot on your computer</h2><h3>1 &nbsp; Get the project</h3><p>Download the <a href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">source ZIP</a>, extract it and install Node.js 22+ and Python 3.10+.</p><h3>2 &nbsp; Start the local dashboard</h3><p>Run <code>Start-Paper-Bot.cmd</code> on Windows or <code>sh start-paper-bot.sh</code> on macOS or Linux. The first run fetches market history. The scanner waits three minutes between passes.</p><h3>3 &nbsp; Check the journal</h3><p>Open the local dashboard, or load <code>private/ledger.json</code> here. No exchange keys or funds are required. GitHub Pages itself does not run the bot.</p></section>`)+
-  `<div class="note ${report.passed?'':'warn'}">Default model gate for this report: ${report.passed?'passed for paper testing.':'on hold. Automatic trading stays in cash when the historical checks fail.'} ${link('models','View checks')}</div>`
+  (p?`<div class="grid metrics">${metric('Bankroll',money(p.bankroll),'Including open cost','wallet',0)}${metric('Realized P&L',cash(p.realized),'Settled trades','trend',1)}${metric('Open exposure',money(p.exposure),'Capital committed','layers',2)}${metric('Cash',money(p.cash),'Available to allocate','wallet',3)}</div>${tradeTable(p.positions,'Paper positions')}`:`<section class="box pad gap copy"><h2>Run the paper bot on your computer</h2><h3>1 &nbsp; Get the project</h3><p>Download the <a href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">source ZIP</a>, extract it and install Node.js 22+ and Python 3.10+.</p><h3>2 &nbsp; Start the local dashboard</h3><p>Run <code>Start-Paper-Bot.cmd</code> on Windows or <code>sh start-paper-bot.sh</code> on macOS or Linux. The first run fetches market history. The scanner waits three minutes between passes. To simulate the exploratory favorite rule explicitly, run <code>Start-Favorite-Paper.cmd</code> or <code>node scripts/start.mjs --favorite</code>.</p><h3>3 &nbsp; Check the journal</h3><p>Open the local dashboard, or load <code>private/ledger.json</code> here. No exchange keys or funds are required. GitHub Pages itself does not run the bot.</p></section>`)+
+  `<div class="note ${report.passed?'':'warn'}">Default model gate for this report is ${report.passed?'passed for paper testing.':'on hold. Automatic trading stays in cash when the historical checks fail.'} ${link('models','View checks')}</div>`
 }
 function render(){
   tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'overview'
@@ -278,7 +279,7 @@ function readScan(raw){
   if(!raw||!Array.isArray(raw.venues)||!Array.isArray(raw.rows)||!Number.isFinite(Date.parse(raw.as_of)))throw Error('Missing snapshot fields')
   const m=new Map()
   for(const r of raw.rows) {
-    if(!Array.isArray(r.legs)||![r.qty,r.cost,r.payout,r.net,r.fees,r.slippage].every(Number.isFinite))throw Error('Invalid set')
+    if(!Array.isArray(r.legs)||r.legs.some(l=>!l||!Number.isFinite(l.price)||!Number.isFinite(l.size))||![r.qty,r.cost,r.payout,r.net,r.fees,r.slippage].every(Number.isFinite))throw Error('Invalid set')
     const k=String(r.category||'Other')
     const c=m.get(k)||{category:k,kalshi:0,poly:0,baskets:0,positive:0}
     c[r.kind==='basket'?'baskets':r.venue==='Kalshi'?'kalshi':'poly']++
@@ -299,6 +300,7 @@ function loadBundle(data){
       const both=[...data.prior,...data.history]
       const f=research(data.history,{model:'favorite'})
       extra={...backtest(both,{model:'favorite'}),originalWindow:f.test.summary,originalStress:f.stress}
+      extra.range=dailyRange(extra.trades)
       comparisons=data.comparisons
     }
   }
