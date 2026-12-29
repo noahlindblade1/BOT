@@ -30,11 +30,11 @@
     "validationPending": 21,
     "cutoff": "2026-12-16T05:00:00+00:00",
     "validationLateSettlementsUsed": 0,
-    "reconciledTrades": 439,
-    "reconciledLedgers": 3,
+    "reconciledTrades": 934,
+    "reconciledLedgers": 15,
     "matchedSummaryChecked": true,
-    "nearTies": 21,
-    "equivalentSelections": 3
+    "nearTies": 47,
+    "equivalentSelections": 17
   },
   "bankroll": 500,
   "historical": {
@@ -62,6 +62,50 @@
       "topShare": 0.629355,
       "topPnl": 60.91,
       "withoutTopCategory": 19.16,
+      "byCategory": [
+        {
+          "category": "Climate and Weather",
+          "count": 160,
+          "cost": 1392.09,
+          "pnl": 60.91,
+          "without": 19.16
+        },
+        {
+          "category": "Crypto",
+          "count": 7,
+          "cost": 60.62,
+          "pnl": 14.38,
+          "without": 65.69
+        },
+        {
+          "category": "Economics",
+          "count": 50,
+          "cost": 471.12,
+          "pnl": 8.88,
+          "without": 71.19
+        },
+        {
+          "category": "Politics",
+          "count": 1,
+          "cost": 4.63,
+          "pnl": 0.37,
+          "without": 79.7
+        },
+        {
+          "category": "Financials",
+          "count": 15,
+          "cost": 141.7,
+          "pnl": 0.3,
+          "without": 79.77
+        },
+        {
+          "category": "Commodities",
+          "count": 20,
+          "cost": 141.77,
+          "pnl": -4.77,
+          "without": 84.84
+        }
+      ],
       "categoryHHI": 0.45042,
       "brierGap": 0.0010529
     },
@@ -89,6 +133,50 @@
       "topShare": 0.309951,
       "topPnl": -6.45,
       "withoutTopCategory": -90.47,
+      "byCategory": [
+        {
+          "category": "Financials",
+          "count": 13,
+          "cost": 80.53,
+          "pnl": 24.47,
+          "without": -121.39
+        },
+        {
+          "category": "Politics",
+          "count": 1,
+          "cost": 4.52,
+          "pnl": -4.52,
+          "without": -92.4
+        },
+        {
+          "category": "Climate and Weather",
+          "count": 38,
+          "cost": 223.45,
+          "pnl": -6.45,
+          "without": -90.47
+        },
+        {
+          "category": "Economics",
+          "count": 23,
+          "cost": 142.19,
+          "pnl": -19.19,
+          "without": -77.73
+        },
+        {
+          "category": "Commodities",
+          "count": 20,
+          "cost": 146.95,
+          "pnl": -20.95,
+          "without": -75.97
+        },
+        {
+          "category": "Crypto",
+          "count": 20,
+          "cost": 123.28,
+          "pnl": -70.28,
+          "without": -26.64
+        }
+      ],
       "categoryHHI": 0.21828,
       "brierGap": 0.0063682
     },
@@ -116,7 +204,243 @@
       "topShare": 0.466324,
       "topPnl": 6.96,
       "withoutTopCategory": -0.32,
+      "byCategory": [
+        {
+          "category": "Crypto",
+          "count": 6,
+          "cost": 47.37,
+          "pnl": 11.63,
+          "without": -4.99
+        },
+        {
+          "category": "Climate and Weather",
+          "count": 35,
+          "cost": 265.04,
+          "pnl": 6.96,
+          "without": -0.32
+        },
+        {
+          "category": "Financials",
+          "count": 3,
+          "cost": 29.19,
+          "pnl": 4.81,
+          "without": 1.83
+        },
+        {
+          "category": "Economics",
+          "count": 9,
+          "cost": 81.7,
+          "pnl": 1.3,
+          "without": 5.34
+        },
+        {
+          "category": "Commodities",
+          "count": 18,
+          "cost": 145.06,
+          "pnl": -18.06,
+          "without": 24.7
+        }
+      ],
       "categoryHHI": 0.312846,
+      "brierGap": 0.0013286
+    },
+    "reversionFinalist": {
+      "pnl": -48.34,
+      "count": 51,
+      "maxOpen": 20.79,
+      "maxDrawdown": 0.13345612217489733,
+      "unsettled": 0,
+      "brier": 0.11890000978677716,
+      "marketBrier": 0.11253181981335264,
+      "wins": 5,
+      "markets": 1393,
+      "start": "2026-12-16",
+      "end": "2026-12-29",
+      "days": 14,
+      "settlementDays": 13,
+      "contracts": 777,
+      "pnlExtraCent": -56.11,
+      "bestDay": 22.67,
+      "worstDay": -13.38,
+      "withoutBestDay": -71.01,
+      "topCategory": "Climate and Weather",
+      "topCount": 20,
+      "topShare": 0.383861,
+      "topPnl": -35.81,
+      "withoutTopCategory": -12.53,
+      "byCategory": [
+        {
+          "category": "Financials",
+          "count": 3,
+          "cost": 6.14,
+          "pnl": 16.86,
+          "without": -65.2
+        },
+        {
+          "category": "Commodities",
+          "count": 12,
+          "cost": 26.24,
+          "pnl": 3.76,
+          "without": -52.1
+        },
+        {
+          "category": "Economics",
+          "count": 10,
+          "cost": 24.27,
+          "pnl": -16.27,
+          "without": -32.07
+        },
+        {
+          "category": "Crypto",
+          "count": 6,
+          "cost": 16.88,
+          "pnl": -16.88,
+          "without": -31.46
+        },
+        {
+          "category": "Climate and Weather",
+          "count": 20,
+          "cost": 45.81,
+          "pnl": -35.81,
+          "without": -12.53
+        }
+      ],
+      "categoryHHI": 0.259707,
+      "brierGap": 0.0063682
+    },
+    "shrinkFinalist": {
+      "pnl": -5.44,
+      "count": 68,
+      "maxOpen": 29.35,
+      "maxDrawdown": 0.15839629705261726,
+      "unsettled": 0,
+      "brier": 0.11938145585068169,
+      "marketBrier": 0.11253181981335264,
+      "wins": 3,
+      "markets": 1393,
+      "start": "2026-12-16",
+      "end": "2026-12-29",
+      "days": 14,
+      "settlementDays": 13,
+      "contracts": 2477,
+      "pnlExtraCent": -30.21,
+      "bestDay": 75.1,
+      "worstDay": -21.29,
+      "withoutBestDay": -80.54,
+      "topCategory": "Climate and Weather",
+      "topCount": 27,
+      "topShare": 0.350748,
+      "topPnl": 10.92,
+      "withoutTopCategory": -16.36,
+      "byCategory": [
+        {
+          "category": "Economics",
+          "count": 12,
+          "cost": 32.88,
+          "pnl": 37.12,
+          "without": -42.56
+        },
+        {
+          "category": "Climate and Weather",
+          "count": 27,
+          "cost": 59.08,
+          "pnl": 10.92,
+          "without": -16.36
+        },
+        {
+          "category": "Financials",
+          "count": 6,
+          "cost": 12.29,
+          "pnl": 10.71,
+          "without": -16.15
+        },
+        {
+          "category": "Politics",
+          "count": 1,
+          "cost": 2.95,
+          "pnl": -2.95,
+          "without": -2.49
+        },
+        {
+          "category": "Crypto",
+          "count": 8,
+          "cost": 22.4,
+          "pnl": -22.4,
+          "without": 16.96
+        },
+        {
+          "category": "Commodities",
+          "count": 14,
+          "cost": 38.84,
+          "pnl": -38.84,
+          "without": 33.4
+        }
+      ],
+      "categoryHHI": 0.237614,
+      "brierGap": 0.0068496
+    },
+    "favoriteFinalist": {
+      "pnl": 5.99,
+      "count": 36,
+      "maxOpen": 19.82,
+      "maxDrawdown": 0.017156911755883963,
+      "unsettled": 0,
+      "brier": 0.11386042445433786,
+      "marketBrier": 0.11253181981335264,
+      "wins": 32,
+      "markets": 1393,
+      "start": "2026-12-16",
+      "end": "2026-12-29",
+      "days": 14,
+      "settlementDays": 13,
+      "contracts": 143,
+      "pnlExtraCent": 4.56,
+      "bestDay": 3.34,
+      "worstDay": -8.49,
+      "withoutBestDay": 2.65,
+      "topCategory": "Commodities",
+      "topCount": 8,
+      "topShare": 0.280381,
+      "topPnl": -4.77,
+      "withoutTopCategory": 10.76,
+      "byCategory": [
+        {
+          "category": "Crypto",
+          "count": 6,
+          "cost": 28.11,
+          "pnl": 5.89,
+          "without": 0.1
+        },
+        {
+          "category": "Economics",
+          "count": 9,
+          "cost": 26.72,
+          "pnl": 3.28,
+          "without": 2.71
+        },
+        {
+          "category": "Financials",
+          "count": 4,
+          "cost": 18.64,
+          "pnl": 2.36,
+          "without": 3.63
+        },
+        {
+          "category": "Climate and Weather",
+          "count": 9,
+          "cost": 15.77,
+          "pnl": -0.77,
+          "without": 6.76
+        },
+        {
+          "category": "Commodities",
+          "count": 8,
+          "cost": 34.77,
+          "pnl": -4.77,
+          "without": 10.76
+        }
+      ],
+      "categoryHHI": 0.215185,
       "brierGap": 0.0013286
     }
   },
@@ -179,6 +503,60 @@
         "tailMean05": -77.66
       }
     },
+    "reversionFinalist": {
+      "pnl": -48.34,
+      "days": 14,
+      "lossRate": 0.90058,
+      "p05": -101.99,
+      "p50": -48.94,
+      "p95": 15.2,
+      "tailMean05": -112.0,
+      "drawdown95": 0.211298,
+      "drawdown20Rate": 0.079339,
+      "extraCent": {
+        "lossRate": 0.926672,
+        "p05": -110.02,
+        "p50": -56.63,
+        "p95": 7.66,
+        "tailMean05": -120.24
+      }
+    },
+    "shrinkFinalist": {
+      "pnl": -5.44,
+      "days": 14,
+      "lossRate": 0.572267,
+      "p05": -132.09,
+      "p50": -6.75,
+      "p95": 171.58,
+      "tailMean05": -142.07,
+      "drawdown95": 0.271002,
+      "drawdown20Rate": 0.256674,
+      "extraCent": {
+        "lossRate": 0.677409,
+        "p05": -151.43,
+        "p50": -31.72,
+        "p95": 140.47,
+        "tailMean05": -162.87
+      }
+    },
+    "favoriteFinalist": {
+      "pnl": 5.99,
+      "days": 14,
+      "lossRate": 0.268156,
+      "p05": -12.82,
+      "p50": 6.65,
+      "p95": 21.42,
+      "tailMean05": -17.53,
+      "drawdown95": 0.033672,
+      "drawdown20Rate": 0.0,
+      "extraCent": {
+        "lossRate": 0.295686,
+        "p05": -14.34,
+        "p50": 5.19,
+        "p95": 19.7,
+        "tailMean05": -18.83
+      }
+    },
     "paired": {
       "lossRate": 0.28122,
       "p05": -239.4,
@@ -192,7 +570,7 @@
     "The original rule was chosen on validation. Favorite was examined after the holdout. Its results are exploratory.",
     "The historical sample required finalized markets and two-sided quotes. Earlier comparison dates were selected retrospectively.",
     "Same-window comparisons start each strategy with fresh capital. The 46-day favorite result includes earlier dates.",
-    "Paths replay observed UTC daily settlement returns with replacement in three-day circular blocks. Both holdout rules share identical dates.",
+    "Paths replay observed UTC daily settlement returns with replacement in three-day circular blocks. All short-window rules share identical dates.",
     "The simulation compounds daily returns and does not rerun trade sizing, order execution or model selection. An extra cent is a charge on each filled contract.",
     "Resampling quantifies sensitivity to the observed days. It cannot establish future odds or create independent historical observations.",
     "Drawdowns use daily settled balances. Intraday losses and open position marks can be worse.",

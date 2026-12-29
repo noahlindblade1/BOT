@@ -18,7 +18,7 @@ The dashboard separates the retrospective favorite replay, original validation a
 
 The full-period favorite gained 16.01% on a $500 starting bankroll and returned 3.62% of total dollars staked. Its maximum drawdown based on settled equity was 5.62%. The same 14-date comparison is much weaker. No rule established a repeatable advantage after accounting for selection and costs. The default auto strategy stays in cash on this dataset.
 
-The expanded search evaluated 2,654,208 configurations. Repeated decisions produced approximately 245,838 distinct fill sequences. The 2,000,000 simulated risk paths reuse observed blocks of settlement days. Read the Audit tab for losses, concentration and sample size. These are research diagnostics. They cannot demonstrate flawless performance or guaranteed arbitrage.
+The expanded search evaluated 2,654,208 configurations. Repeated decisions produced approximately 245,838 distinct fill sequences. The 2,000,000 simulated risk paths reuse observed blocks of settlement days. For the smaller favorite finalist, 26.82% of the 14-day paths ended below $500. Its six crypto trades earned $5.89 of the $5.99 profit. The Audit tab lets you change the rule and see how removing any one category affected profit. These are research diagnostics. They cannot demonstrate flawless performance or guaranteed arbitrage.
 
 ## Use the dashboard
 
@@ -73,6 +73,7 @@ The optional independent Python audit requires NumPy. The search requires a C++1
 ```sh
 python3 -m pip install numpy
 node scripts/sweep.mjs
+node scripts/report.mjs
 python3 scripts/audit.py
 node --test tests/*.mjs
 python3 -m unittest discover -s tests -p '*test*.py'
@@ -82,4 +83,3 @@ node scripts/sweep-view.mjs --verify
 ### Credits
 
 The interface adapts [Rare UI's Fluid Orb](https://rareui.com/components/fluidorb) by Swami Malode. See the [Rare UI license](docs/RareUI-LICENSE.txt) and [Inter font license](docs/Inter-LICENSE.txt). The dashboard uses original glass styling and locally bundled assets. All displayed profits are simulated.
-

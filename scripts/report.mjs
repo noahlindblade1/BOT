@@ -55,6 +55,15 @@ export function build(history,scan) {
     const first=new Set(history.map(r=>r.id))
     if(prior.some(r=>first.has(r.id)||Date.parse(r.settled)>=Date.parse(out.overall.start)))throw Error('Periods overlap')
     const combined=[...prior,...history]
+    const sweep=json('docs/sweep.json')
+    if(sweep?.finalists) {
+      const finalists=Object.fromEntries(sweep.finalists.map(({settings:rule})=>{
+        const {validation,test}=research(history,rule)
+        const stress=research(history,{...rule,slip:rule.slip+.01}).test
+        return [rule.model,{validation,test,stress,prior:backtest(prior,rule)}]
+      }))
+      writeFileSync(resolve(dir,'finalists.json'),JSON.stringify(finalists,null,2)+'\n')
+    }
     const fav={model:'favorite',minEdge:.02}
     const paper=backtest(combined,fav)
     writeFileSync(resolve(dir,'favorite.json'),JSON.stringify(paper,null,2)+'\n')

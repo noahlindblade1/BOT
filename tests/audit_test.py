@@ -77,6 +77,13 @@ class Integrity(unittest.TestCase):
         self.assertEqual(fill['cost'], 9.85)
         self.assertLessEqual(fill['cost'], RULE['cap'])
 
+    def test_finalist_eligibility_is_checked_before_sizing(self):
+        rule = dict(RULE, maxSpread=.01, minTail=.2)
+        self.assertIsNotNone(audit.independent_fill(sample(),rule,50000,0))
+        self.assertIsNone(audit.independent_fill(sample(no=.22),rule,50000,0))
+        self.assertIsNone(audit.independent_fill(sample(yes=.82,no=.19),rule,50000,0))
+        self.assertAlmostEqual(audit.forecast(sample(), 'shrink'),.736)
+
 
 class Resampling(unittest.TestCase):
     def test_blocks_preserve_calendar_order_including_wraps(self):
@@ -122,12 +129,17 @@ class Resampling(unittest.TestCase):
 
 
 @unittest.skipUnless(all((audit.ROOT / f).exists() for f in
-                         ['data/history.json','data/prior.json','dist/backtest.json','dist/favorite.json']),
+                         ['data/history.json','data/prior.json','dist/backtest.json','dist/favorite.json',
+                          'dist/finalists.json']),
                      'Rebuild the private historical ledgers to run the independent integration test')
 class PrivateReplay(unittest.TestCase):
-    def test_reconciliation_including_all_three_ledgers(self):
+    def test_reconciliation_including_all_finalists(self):
         checks, _, books = audit.ledgers()
-        self.assertEqual(checks['reconciledTrades'],439)
+        self.assertEqual(checks['reconciledTrades'],934)
+        self.assertEqual(checks['reconciledLedgers'],15)
+        self.assertEqual(books['favoriteFinalist'][1]['pnl'],5.99)
+        self.assertEqual(books['shrinkFinalist'][1]['pnl'],-5.44)
+        self.assertEqual(books['reversionFinalist'][1]['pnl'],-48.34)
         self.assertEqual(checks['validationPending'],21)
         self.assertEqual(books['favorite'][1]['pnl'],80.07)
         self.assertEqual(books['original'][1]['pnl'],-96.92)

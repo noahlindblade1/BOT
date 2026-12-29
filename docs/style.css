@@ -256,3 +256,7 @@ input::placeholder{color:var(--muted)}
 .riskHeading select{font-size:12px;padding:8px 10px}
 @media(max-width:750px){.riskHeading{flex-wrap:wrap}.ring{height:91px;width:91px}.ring span{height:73px;width:73px;font-size:18px}.riskStats{gap:14px}}
 
+.contrib{width:126px;position:relative;height:16px;background:linear-gradient(90deg,transparent calc(50% - .5px),var(--gray) 50%,transparent calc(50% + .5px));margin-left:auto}
+.contrib i{position:absolute;top:5px;height:6px;border-radius:4px;opacity:.9}
+.riskHeading{flex-wrap:wrap}
+@media(max-width:400px){.contrib{width:88px}}

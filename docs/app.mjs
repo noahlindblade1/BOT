@@ -111,7 +111,7 @@ function overview(){
   const ret=(s.returnPct>0?'+':'')+pct(s.returnPct,2)
   const headingText=`${icon('dates')}<span>${dt(s.from)} – ${dt(s.until,true)}</span><b class="sep"></b><span>${cnt(s.events)} events</span><b class="sep"></b><span>Kalshi · ${full?'Exploratory replay':tested()?'Held-out test':'Validation'}</span>`
   return heading('Backtest overview',headingText,buttonExport()+btn('settings','Strategy settings','sliders','main'))+
-  (extra?`<div class="row compareBar">${segmentSwitch()}<div class="mini">${full?'Exploratory rule selected after reviewing returns.':'The full replay is a separate, retrospective test of the favorite strategy.'}</div></div>`:'')+
+  (extra?`<div class="row compareBar">${segmentSwitch()}<div class="mini">${full?`Rule chosen after review. ${sweepData?'Search winner on later trades <b class="neg">'+cash(sweepData.selected.test.pnl)+'</b>':''}`:'The full replay is a separate, retrospective test of the favorite strategy.'}</div></div>`:'')+
   `  <div class="grid split">
   <section class="box pad chartPanel">
   <div class="row"><div class="cap">Ending bankroll</div><div class="switch">${['equity','drawdown'].map(k=>btn(k,k==='equity'?'Equity':'Drawdown','',kind===k?'on':'')).join('')}</div></div>
@@ -528,23 +528,24 @@ function polish(){
   })
 }
 window.addEventListener('resize',()=>navMove($('nav a.active')))
-let auditFocus='favoriteMatched'
+let auditFocus='favoriteFinalist'
 function auditPage(){
   const a=auditData,g=sweepData
   if(!a||!g)return heading('Research audit','Reference reports are unavailable.')+`<div class="box pad copy"><p>Regenerate the reference reports with the audit and parameter search scripts in the repository.</p></div>`
+  if(!a.historical[auditFocus])auditFocus='favoriteMatched'
   const i=a.integrity,m=a.monteCarlo,h=a.historical[auditFocus],r=m[auditFocus]
   
-  const choices={favoriteMatched:'Favorite · 14 days',original:'Original · 14 days',favorite:'Favorite · 46 days'}
+  const choices={...(a.historical.favoriteFinalist?{favoriteFinalist:'Favorite finalist · 14 days',reversionFinalist:'Contrarian finalist · 14 days',shrinkFinalist:'Shrinkage finalist · 14 days'}:{}),favoriteMatched:'¼ Kelly favorite · 14 days',original:'Original · 14 days',favorite:'¼ Kelly favorite · 46 days'}
   const selector=`<select aria-label="Risk sample" id="risk">${Object.entries(choices).map(([k,n])=>`<option value="${k}" ${k===auditFocus?'selected':''}>${n}</option>`).join('')}</select>`
   const trialRows=g.finalists.map(x=>{
     const c=x.settings
     return `<tr><td><div class="grp">${models[c.model]}${x.index===g.selected.index?tag('Selected','soft'):''}</div><small>${pct(c.kelly,1)} Kelly · ${money(c.cap)} cap · ${cent(c.maxSpread)} spread</small></td><td>${cash(x.validation.pnl)}</td><td>${money(x.validation.exposure)}</td><td>${x.test.count}</td><td class="${tone(x.test.pnl)}">${cash(x.test.pnl)}</td><td class="${tone(x.stress.pnl)}">${cash(x.stress.pnl)}</td><td class="${tone(x.prior.pnl)}">${cash(x.prior.pnl)}</td><td>${x.adjustedP.toFixed(3)}</td></tr>`
   })
   const riskLine=(name,value,cls)=>line(name,cash(value),cls||tone(value))
-  return heading('Research audit','Fixed historical samples · Read-only reference results',btn('exportAudit','Export audit','down')+btn('trial','Inspect finalist','sliders','main'))+
+  return heading('Research audit','Fixed historical samples · Read-only reference results',btn('exportAudit','Export audit','down')+btn('trial','Favorite settings','sliders','main'))+
   `<div class="grid metrics">
     ${metric('Configurations',cnt(g.runs),'Validation replays','layers',0)}
-    ${metric('Fill paths',cnt(g.distinctPaths),'Estimated distinct outcomes','trend',1)}
+    ${metric('Fill paths',cnt(g.distinctPaths),'Distinct order sequences (est.)','trend',1)}
     ${metric('Monte Carlo',cnt(m.paths),'Block-resampled paths','flask',2)}
     ${metric('Selected test P&L',cash(g.selected.test.pnl),`${g.selected.test.count} later trades`,'lower',3,[],tone(g.selected.test.pnl))}
   </div>
@@ -570,11 +571,28 @@ function auditPage(){
     ${line('Brier score / market',`${h.brier.toFixed(4)} / ${h.marketBrier.toFixed(4)}`)}
     <div class="note">This cost check keeps every fill fixed. The finalist table reruns the strategy at a higher price, so quantities and trade selection can change.</div>
   </section></div>
-  <section class="box pad copy gap"><div class="row"><h2>Independent reconciliation</h2>${tag(`${cnt(i.reconciledTrades)} positions checked`,'posTag')}</div>
+  ${categoryAudit(h,choices[auditFocus])}
+  <section class="box pad copy gap"><div class="row"><h2>Independent reconciliation</h2>${tag(`${cnt(i.reconciledTrades)} records · ${i.reconciledLedgers} ledgers`,'posTag')}</div>
   <div class="grid infoGrid" style="margin:12px 0 0"><div>${line('Quoted contracts',cnt(i.main.contracts+i.prior.contracts))}${line('Distinct events',cnt(i.main.events+i.prior.events))}${line('Repeated tickers / overlapping events',`${i.duplicateTickers} / ${i.overlappingEvents}`)}</div><div>
   ${line('Invalid timestamps / crossed quotes',`${i.timestampViolations} / ${i.crossedBooks}`)}${line('Late settlements used for selection',i.validationLateSettlementsUsed)}${line('Different choices with equal payoffs',i.equivalentSelections)}</div></div>
   <div class="rule"></div><p>Separate Python and JavaScript replays agree on the ledger totals. Very close expected values can change the selected ticker. The archive excludes unresolved markets and does not establish fill depth. No model passed the evidence threshold for automatic trading.</p>
   </section>`
+}
+function categoryAudit(h,label){
+  const parts=h.byCategory
+  if(!parts?.length)return ''
+  const peak=Math.max(.01,...parts.map(c=>Math.abs(c.pnl)))
+  const detail=parts.map(c=>{
+    const span=Math.abs(c.pnl)*49/peak
+    return `<tr><td>${esc(c.category)}</td><td>${cnt(c.count)}</td><td>${money(c.cost)}</td>
+    <td class="${tone(c.pnl)}">${cash(c.pnl)}</td>
+    <td><div class="contrib"><i style="left:${c.pnl<0?50-span:50}%;width:${span}%;background:var(${c.pnl<0?'--bad':'--aqua'})"></i></div></td>
+    <td class="${tone(c.without)}">${cash(c.without)}</td></tr>`
+  })
+  return `<section class="box gap">${head('Where the return came from',`${label} · Only categories with trades are shown`,tag(`${parts.length} categories`,'soft'))}
+    ${table(['Category','Trades','Staked','Profit','Contribution','Profit without category'],detail)}
+    <div class="explain">The last column removes each category’s settled profit or loss. Other trades and sizes stay fixed. Choose another sample under Loss frequency to compare strategies.</div>
+    </section>`
 }
 function inspectFinalist(){
   const f=sweepData.finalists.find(x=>x.settings.model==='favorite'),s=f.settings
@@ -592,4 +610,3 @@ document.addEventListener('click',e=>{
   if(k==='saveTrial')download('audited-paper.json',JSON.stringify(sweepData.finalists.find(x=>x.settings.model==='favorite').settings,null,2),'application/json')
   if(k==='exportAudit')download('market-lab-audit.json',JSON.stringify({sweep:sweepData,audit:auditData},null,2),'application/json')
 })
-

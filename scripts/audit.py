@@ -87,6 +87,8 @@ def inspect_all(prior, main):
 def forecast(r, model):
     # Closed-form power transform of the quoted midpoint. Neither side uses outcomes.
     p = (1 + r['yes'] - r['no']) / 2
+    if model == 'shrink':
+        return .5 + .8 * (p - .5)
     power = {'favorite': 1.35, 'reversion': .65, 'market': 1}.get(model)
     check(power is not None, 'Only the original fixed tilt models are implemented')
     return p**power / (p**power + (1 - p)**power)
@@ -94,7 +96,9 @@ def forecast(r, model):
 
 def independent_fill(r, rule, equity, open_cost):
     """Exhaustively search integral quantities under standalone cent-based limits."""
-    if r['yes'] + r['no'] > 1.08000001:
+    midpoint = forecast(r, 'market')
+    if (r['yes'] + r['no'] > 1 + rule.get('maxSpread', .08) + 1e-8
+            or min(midpoint, 1-midpoint) + 1e-9 < rule.get('minTail', 0)):
         return None
     yes_prob = forecast(r, rule['model'])
     budget = min(round(rule['cap'] * 100), equity - open_cost,
@@ -227,15 +231,42 @@ def ledgers():
     compare(matched, match_stats, dict(summary=read('docs/report.json')['extra']['originalWindow']))
     integrity.update(reconciledTrades=len(full)+len(old)+len(valid),
                      reconciledLedgers=3, matchedSummaryChecked=True)
-    integrity.update(ties)
     bank = fav_rule['bankroll']
     first = date.fromisoformat(early[0][0]['at'][:10])
     last = max(instant(r['settled']).date() for group in main for r in group)
-    return integrity, bank, {
+    books = {
         'favorite': (full, stats, first, last),
         'original': (old, old_stats, cutoff.date(), last),
         'favoriteMatched': (matched, match_stats, cutoff.date(), last),
     }
+    # The native sweep archived summary statistics. Compare the complete JS
+    # order histories as well as the archived selection and stress outcomes.
+    finalists = read('dist/finalists.json')
+    sweep = read('docs/sweep.json')
+    check(len(sweep['finalists']) == 3 and set(finalists) == {'favorite','reversion','shrink'},
+          'Expected exactly three finalist rules')
+    for item in sweep['finalists']:
+        rule = item['settings']
+        model = rule['model']
+        check(bank == rule['bankroll'], 'Mismatched starting balances')
+        if model == 'favorite':
+            check(rule == read('audited-paper.json'), 'Paper settings differ from archived finalist')
+        for part, group in [('validation',dev),('test',test),('prior',early),('stress',test)]:
+            ref = finalists[model][part]
+            params = dict(rule, slip=rule['slip'] + (.01 if part == 'stress' else 0))
+            check(params == ref['s'], 'Unexpected replay parameters')
+            finished, result = replay(group, params, cutoff if part == 'validation' else None,
+                                      tie_report=ref, diagnostics=ties)
+            compare(finished, result, ref)
+            for key in ('count','wins','pnl','unsettled','maxOpen','maxDrawdown'):
+                check(math.isclose(result[key], item[part][key], abs_tol=1e-8),
+                      f'{model} {part} differs from search for {key}')
+            integrity['reconciledTrades'] += len(finished)
+            integrity['reconciledLedgers'] += 1
+            if part == 'test':
+                books[model+'Finalist'] = (finished, result, cutoff.date(), last)
+    integrity.update(ties)
+    return integrity, bank, books
 
 
 def daily(book, bank):
@@ -274,6 +305,9 @@ def daily(book, bank):
                    topCategory=top, topCount=n_top, topShare=round(spent/costs, 6),
                    topPnl=contribution/100,
                    withoutTopCategory=round((int(money.sum()) - contribution) / 100, 2),
+                   byCategory=[dict(category=cat,count=row[0],cost=row[1]/100,pnl=row[2]/100,
+                                    without=(int(money.sum())-row[2])/100)
+                               for cat,row in sorted(groups.items(),key=lambda item:-item[1][2])],
                    categoryHHI=round(sum((v[1]/costs)**2 for v in groups.values()), 6),
                    brierGap=round(summary['brier'] - summary['marketBrier'], 7))
     return details, rets
@@ -333,19 +367,19 @@ def audit(size=1_000_000):
     for name, book in port.items():
         summary[name], matrices[name] = daily(book, bank)
     full, = sample_paths([matrices['favorite']], size, bank, SEED)
-    old, matched = sample_paths([matrices['original'], matrices['favoriteMatched']], size, bank, SEED+1)
-    delta = matched[0] - old[0]
+    keys = [k for k in matrices if k != 'favorite']
+    shared = dict(zip(keys, sample_paths([matrices[k] for k in keys], size, bank, SEED+1)))
+    delta = shared['favoriteMatched'][0] - shared['original'][0]
     mc = dict(paths=2 * size, drawsPerWindow=size, seed=SEED, blockDays=DAY_BLOCK,
               favorite=summarize(full, summary['favorite']),
-              original=summarize(old, summary['original']),
-              favoriteMatched=summarize(matched, summary['favoriteMatched']),
+              **{k:summarize(v, summary[k]) for k,v in shared.items()},
               paired=dict(**distribution(delta),
                           favoriteAheadRate=round(float(np.mean(delta > 1e-8)), 6)))
     return dict(integrity=integrity, bankroll=bank, historical=summary, monteCarlo=mc, caveats=[
         'The original rule was chosen on validation. Favorite was examined after the holdout. Its results are exploratory.',
         'The historical sample required finalized markets and two-sided quotes. Earlier comparison dates were selected retrospectively.',
         'Same-window comparisons start each strategy with fresh capital. The 46-day favorite result includes earlier dates.',
-        'Paths replay observed UTC daily settlement returns with replacement in three-day circular blocks. Both holdout rules share identical dates.',
+        'Paths replay observed UTC daily settlement returns with replacement in three-day circular blocks. All short-window rules share identical dates.',
         'The simulation compounds daily returns and does not rerun trade sizing, order execution or model selection. An extra cent is a charge on each filled contract.',
         'Resampling quantifies sensitivity to the observed days. It cannot establish future odds or create independent historical observations.',
         'Drawdowns use daily settled balances. Intraday losses and open position marks can be worse.',
