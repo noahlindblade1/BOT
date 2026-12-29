@@ -4,6 +4,8 @@ The JSON request is {"open": ["KXLOWTBOS-26DEC30-B30.5"]}. All prices are
 whole cents, probabilities are fractions and timestamps are UTC Unix seconds.
 This worker never opens the independent forward-study journal or sends orders.
 """
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from decimal import Decimal
 import json
 import re
@@ -71,6 +73,67 @@ def portfolio(tickers, fetch, clock):
     return marks, settled, errors
 
 
+def bracket(market, key, station, at):
+    """Use strike bounds, never bid/ask data, to label a listing."""
+    terms = market["rules_primary"]
+    close = f.w.unix(market["close_time"])
+    if (market["event_ticker"] != key or market["status"] != "active"
+            or market.get("result") or market.get("is_provisional") or market.get("mve_selected_legs")
+            or market["market_type"] != "binary" or Decimal(str(market["notional_value_dollars"])) != 1
+            or not f.w.unix(market["open_time"]) <= at < close
+            or "CLI" + station not in terms or "The Weather Company" not in terms
+            or "minimum temperature" not in terms.lower()):
+        return
+    lo, hi = market.get("floor_strike"), market.get("cap_strike")
+    kind = market["strike_type"]
+    if kind == "between" and int(lo) == lo and hi == lo + 1:
+        suffix, label = f"B{(lo + hi) / 2:.1f}", f"{int(lo)}–{int(hi)}°F"
+    elif kind == "less" and int(hi) == hi:
+        suffix, label = f"T{int(hi)}", f"≤ {int(hi) - 1}°F"
+    elif kind == "greater" and int(lo) == lo:
+        suffix, label = f"T{int(lo)}", f"≥ {int(lo) + 1}°F"
+    else:
+        return
+    if market["ticker"] == key + "-" + suffix:
+        return close, dict(ticker=market["ticker"], label=label)
+
+
+def listings(slot, fetch=f.get):
+    """One optional metadata request for two local standard dates, even before 10 AM."""
+    wanted = {}
+    for series, station in f.STATIONS.items():
+        for offset in (0, f.DAY):
+            day = datetime.fromtimestamp(slot + offset - 3600 * f.OFFSETS[station], timezone.utc)
+            key = f"{series}-{day.year % 100:02d}{f.MONTHS[day.month - 1]}{day.day:02d}"
+            wanted[key] = series, station, day.date().isoformat()
+    data, at = fetch("events", tickers=",".join(wanted), with_nested_markets="true", limit=100)
+    output = {}
+    for event in data["events"]:
+        key = event.get("event_ticker")
+        if key not in wanted or not event.get("mutually_exclusive"):
+            continue
+        series, station, date = wanted[key]
+        if event.get("series_ticker") != series:
+            continue
+        contracts = {}
+        for market in event.get("markets") or []:
+            try:
+                item = bracket(market, key, station, at)
+                if item:
+                    contracts[item[1]["ticker"]] = item
+            except (AttributeError, ArithmeticError, KeyError, TypeError, ValueError):
+                continue
+        if contracts:
+            title = " ".join(str(event.get("title") or f"{station} daily low").split())[:120]
+            close = min(t for t, _ in contracts.values())
+            output.setdefault(series, []).append(dict(event=key, date=date, title=title, close=close,
+                                                       contracts=[c for _, c in contracts.values()]))
+            del wanted[key]
+    for group in output.values():
+        group.sort(key=lambda e: e["date"])
+    return output
+
+
 def read(request, fetch=f.get, clock=f.CLOCK):
     tickers = request.get("open", []) if isinstance(request, dict) else None
     if (not isinstance(tickers, list) or len(tickers) > 1000
@@ -78,7 +141,13 @@ def read(request, fetch=f.get, clock=f.CLOCK):
         raise ValueError("Invalid weather positions")
     marks, settled, errors = portfolio(tickers, fetch, clock)
     slot = clock()
-    snap = f.snapshot(slot, fetch)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        mapping = pool.submit(listings, slot, fetch)
+        snap = f.snapshot(slot, fetch)
+        try:
+            markets = mapping.result()
+        except Exception:
+            markets = {}  # Optional map metadata never blocks valid weather signals.
     now = clock()
     quotes = []
     errors += snap["errors"]
@@ -98,7 +167,7 @@ def read(request, fetch=f.get, clock=f.CLOCK):
                            bid=q["bid"], size=min(q["depth"], q["bookDepth"]), close=q["close"],
                            at=q["bookAt"], observed=q["observed"], p=q["p"], reason=reason))
     return dict(asOf=now, stations=len(snap["eligible"]), books=len(snap["quotes"]), quotes=quotes,
-                marks=marks, settled=settled, errors=errors)
+                marks=marks, settled=settled, errors=errors, markets=markets)
 
 
 if __name__ == "__main__":
@@ -108,6 +177,6 @@ if __name__ == "__main__":
             raise ValueError("Request too large")
         report = read(json.loads(raw or "{}"))
     except Exception as exc:
-        report = dict(asOf=f.CLOCK(), stations=0, books=0, quotes=[], marks={}, settled={},
+        report = dict(asOf=f.CLOCK(), stations=0, books=0, quotes=[], marks={}, settled={}, markets={},
                       errors=["Refresh blocked (" + type(exc).__name__ + ")"])
     print(json.dumps(report, allow_nan=False, separators=(",", ":")))

@@ -22,6 +22,7 @@ async function run(){
       env:{...process.env,PYTHONIOENCODING:'utf-8'}
     }))
     const next=step(state,feed)
+    if(feed.markets&&Object.keys(feed.markets).length)next.listings={asOf:feed.asOf,markets:feed.markets}
     next.interval=cloud?3600:seconds
     next.source=cloud?'hosted':'local'
     writeFileSync(output+'.tmp',JSON.stringify(next)+'\n',{mode:0o600})

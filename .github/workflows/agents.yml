@@ -5,7 +5,7 @@ on:
     - cron: '17 * * * *'
   push:
     branches: [main]
-    paths: ['.github/workflows/agents.yml']
+    paths: ['.github/workflows/agents.yml', 'scripts/agent_feed.py', 'scripts/team.mjs', 'scripts/run-team.mjs']
 permissions:
   contents: write
 concurrency:

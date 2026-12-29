@@ -40,3 +40,7 @@ The public dashboard shows the CEO briefing. Inkbox iMessage delivery is separat
 node --test tests/team.test.mjs
 python3 -m unittest discover -s tests -p test_agent_feed.py
 ```
+
+## Changes in account value
+
+The shared ledger carries up to 192 quarter-hour checkpoints, each using the last complete scan in its time slot. An entry holds Unix time and each account's ID, equity and cumulative realized P&L in cents. Missing marks or feed errors leave a gap. At the 5 PM Arizona close, compare the most recent valid scan with the corresponding prior close. Each scan must be no more than two hours before its cutoff. The launch day begins at $10,000 in each account. Net change is the difference in equity, realized change is the difference in realized P&L, and the remaining change comes from open positions. Fees are already included in entry costs.

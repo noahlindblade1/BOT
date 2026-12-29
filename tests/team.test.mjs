@@ -108,3 +108,25 @@ test('intraday limits, drawdown breaks and realized goal stop new buying',()=>{
     assert.ok(a.positions.every(p=>p.cost<=a.limit))
   }
 })
+
+test('close-to-close P&L separates valuation changes from settlement on the same trade',()=>{
+  const entry=run()
+  const bad=run(feed(60,[],{marks:{}}),entry)
+  const missed=run(feed(300,[],{errors:['no data']}),bad)
+  assert.deepEqual(missed.checkpoints,entry.checkpoints)
+  const end=run(feed(1900,[],{settled:{[ticker]:1}}),missed)
+  const [before,after]=end.checkpoints.map(x=>x.accounts[0])
+  const net=after.equity-before.equity, realized=after.realized-before.realized
+  assert.equal(net,19*(100-72))
+  assert.equal(realized,19*100-1450)
+  assert.equal(net-realized,1450-19*72)
+  assert.deepEqual(Object.keys(after),['id','equity','realized'])
+})
+test('the next scan upgrades old hosted state and retains at least two days of quarter hours',()=>{
+  let state=run()
+  delete state.checkpoints
+  for(let i=1;i<=200;i++)state=run(feed(i*900,[],{settled:{[ticker]:0}}),state)
+  assert.equal(state.checkpoints.length,192)
+  assert.equal(state.checkpoints.at(-1).at,at+180000)
+  assert.equal(state.checkpoints[0].at,at+8100)
+})

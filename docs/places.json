@@ -1,0 +1,170 @@
+{
+  "KXLOWTATL": {
+    "station": "ATL",
+    "city": "Atlanta",
+    "name": "Atlanta Hartsfield-Jackson",
+    "lat": 33.62972,
+    "lng": -84.44223
+  },
+  "KXLOWTAUS": {
+    "station": "AUS",
+    "city": "Austin",
+    "name": "Austin Bergstrom",
+    "lat": 30.1831,
+    "lng": -97.68063
+  },
+  "KXLOWTBOS": {
+    "station": "BOS",
+    "city": "Boston",
+    "name": "Boston Logan",
+    "lat": 42.36057,
+    "lng": -71.00974
+  },
+  "KXLOWTCHI": {
+    "station": "MDW",
+    "city": "Chicago",
+    "name": "Chicago Midway",
+    "lat": 41.78412,
+    "lng": -87.75515
+  },
+  "KXLOWTDAL": {
+    "station": "DFW",
+    "city": "Dallas",
+    "name": "Dallas–Fort Worth",
+    "lat": 32.89744,
+    "lng": -97.02195
+  },
+  "KXLOWTDC": {
+    "station": "DCA",
+    "city": "Washington DC",
+    "name": "Washington Reagan National",
+    "lat": 38.8472,
+    "lng": -77.03453
+  },
+  "KXLOWTDEN": {
+    "station": "DEN",
+    "city": "Denver",
+    "name": "Denver International",
+    "lat": 39.84657,
+    "lng": -104.65623
+  },
+  "KXLOWTEWR": {
+    "station": "EWR",
+    "city": "Newark",
+    "name": "Newark International",
+    "lat": 40.68277,
+    "lng": -74.16924
+  },
+  "KXLOWTHOU": {
+    "station": "HOU",
+    "city": "Houston",
+    "name": "Houston Hobby",
+    "lat": 29.64582,
+    "lng": -95.28214
+  },
+  "KXLOWTLAX": {
+    "station": "LAX",
+    "city": "Los Angeles",
+    "name": "Los Angeles International",
+    "lat": 33.93817,
+    "lng": -118.3866
+  },
+  "KXLOWTLV": {
+    "station": "LAS",
+    "city": "Las Vegas",
+    "name": "Las Vegas Reid",
+    "lat": 36.07188,
+    "lng": -115.16343
+  },
+  "KXLOWTMIA": {
+    "station": "MIA",
+    "city": "Miami",
+    "name": "Miami International",
+    "lat": 25.78806,
+    "lng": -80.31692
+  },
+  "KXLOWTMIN": {
+    "station": "MSP",
+    "city": "Minneapolis",
+    "name": "Minneapolis–St. Paul",
+    "lat": 44.88523,
+    "lng": -93.23132
+  },
+  "KXLOWTNOLA": {
+    "station": "MSY",
+    "city": "New Orleans",
+    "name": "New Orleans Armstrong",
+    "lat": 29.99739,
+    "lng": -90.27773
+  },
+  "KXLOWTNYC": {
+    "station": "NYC",
+    "city": "New York City",
+    "name": "New York Central Park",
+    "lat": 40.779,
+    "lng": -73.9692
+  },
+  "KXLOWTOKC": {
+    "station": "OKC",
+    "city": "Oklahoma City",
+    "name": "Oklahoma City Will Rogers",
+    "lat": 35.3843,
+    "lng": -97.60033
+  },
+  "KXLOWTPHIL": {
+    "station": "PHL",
+    "city": "Philadelphia",
+    "name": "Philadelphia International",
+    "lat": 39.87328,
+    "lng": -75.22682
+  },
+  "KXLOWTPHX": {
+    "station": "PHX",
+    "city": "Phoenix",
+    "name": "Phoenix Sky Harbor",
+    "lat": 33.42779,
+    "lng": -112.00366
+  },
+  "KXLOWTSAN": {
+    "station": "SAN",
+    "city": "San Diego",
+    "name": "San Diego International",
+    "lat": 32.73645,
+    "lng": -117.19727
+  },
+  "KXLOWTSATX": {
+    "station": "SAT",
+    "city": "San Antonio",
+    "name": "San Antonio International",
+    "lat": 29.54429,
+    "lng": -98.48394
+  },
+  "KXLOWTSDF": {
+    "station": "SDF",
+    "city": "Louisville",
+    "name": "Louisville International",
+    "lat": 38.17739,
+    "lng": -85.73075
+  },
+  "KXLOWTSEA": {
+    "station": "SEA",
+    "city": "Seattle",
+    "name": "Seattle–Tacoma",
+    "lat": 47.44467,
+    "lng": -122.31442
+  },
+  "KXLOWTSFO": {
+    "station": "SFO",
+    "city": "San Francisco",
+    "name": "San Francisco International",
+    "lat": 37.61961,
+    "lng": -122.36561
+  },
+  "KXLOWTTTN": {
+    "station": "TTN",
+    "city": "Trenton",
+    "name": "Trenton Mercer",
+    "lat": 40.27681,
+    "lng": -74.81587
+  }
+}

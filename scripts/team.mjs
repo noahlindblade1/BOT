@@ -126,6 +126,15 @@ export function step(state,feed,now=Math.floor(Date.now()/1000)){
     if(a.history.at(-1)?.equity!==point.equity||point.at-a.history.at(-1)?.at>=3600)
       a.history=[...a.history.slice(-719),point]
   }
+  // Retain a separate, bounded series of fully marked balances for close-to-close P&L.
+  // Skip incomplete scans and keep daily boundary data in local 3-minute mode too.
+  next.checkpoints??=[]
+  if(!next.errors.length&&next.accounts.every(a=>!a.staleMarks)){
+    const point={at:feed.asOf,accounts:next.accounts.map(({id,equity,realized})=>({id,equity,realized}))}
+    if(Math.floor(next.checkpoints.at(-1)?.at/900)===Math.floor(point.at/900))
+      next.checkpoints.pop()
+    next.checkpoints=[...next.checkpoints.slice(-191),point]
+  }
   const count=d=>log.filter(r=>r.decision===d).length
   const net=next.accounts.map(a=>a.name+' '+usd(a.realized)).join(', ')
   const warning=next.errors.length?'Data issue. ':next.accounts.some(a=>a.staleMarks)?'Stale marks. ':''
