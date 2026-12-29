@@ -1,0 +1,49 @@
+name: Paper agents
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/agents.yml']
+permissions:
+  contents: write
+concurrency:
+  group: market-lab-paper
+  cancel-in-progress: false
+jobs:
+  paper:
+    if: github.repository == 'noahlindblade1/BOT' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore the shared simulation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p private
+          if git ls-remote --exit-code --heads origin paper-feed > /dev/null; then
+            git fetch --depth=1 origin refs/heads/paper-feed
+            git worktree add --detach ../paper-feed FETCH_HEAD
+            cp ../paper-feed/team.json private/team.json
+          else
+            test "$?" = 2
+            git worktree add --detach ../paper-feed HEAD
+            git -C ../paper-feed switch --orphan paper-feed
+            cp docs/team.json private/team.json
+          fi
+      - name: Run the paper accounts
+        run: node scripts/run-team.mjs --hosted
+      - name: Publish simulation data only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp private/team.json ../paper-feed/team.json
+          cd ../paper-feed
+          git add -- team.json
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Paper portfolio update"
+          git push origin HEAD:refs/heads/paper-feed
