@@ -9,7 +9,7 @@ const stop = new AbortController();
 const windows = process.platform === 'win32';
 const team = process.argv.includes('--team');
 const forward = process.argv.includes('--forward');
-const url = 'http://127.0.0.1:8787/' + (team ? '#agents' : forward ? '#ledger' : '');
+const url = 'http://127.0.0.1:8787/' + (team ? '#agents' : forward ? '#ledger' : '#desk');
 for (const sig of ['SIGINT','SIGTERM']) process.once(sig, () => stop.abort());
 
 function findPython() {

@@ -1,6 +1,6 @@
 # Paper agents
 
-[Open Agents](https://noahlindblade1.github.io/BOT/docs/#agents) · [Shared simulation](https://github.com/noahlindblade1/BOT/tree/paper-feed) · [Workflow history](https://github.com/noahlindblade1/BOT/actions/workflows/agents.yml)
+[Open Bots](https://noahlindblade1.github.io/BOT/docs/#agents) · [Shared simulation](https://github.com/noahlindblade1/BOT/tree/paper-feed) · [Workflow history](https://github.com/noahlindblade1/BOT/actions/workflows/agents.yml)
 
 The shared paper accounts use fresh observations and simulated fills. No brokerage keys, exchange write functions or real orders are involved. These are deterministic roles implemented in Python and JavaScript. They do not use language models. Each portfolio is an independent alternative with its own $10,000 starting cash. They can reuse the same displayed depth, so their trades cannot be combined into an executable portfolio.
 

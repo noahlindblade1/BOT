@@ -13,7 +13,7 @@ createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Cross-Origin-Resource-Policy','same-origin')
   res.setHeader('Content-Security-Policy',"default-src 'self'; font-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
-  const path=req.url
+  const path=req.url.split('?',1)[0]
   if(req.method!=='GET'||req.headers.host!==host+':'+port||req.headers['sec-fetch-site']==='cross-site')
     return res.writeHead(403).end()
   try{

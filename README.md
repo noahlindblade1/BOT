@@ -4,7 +4,7 @@
 
 Market Lab is a paper prediction-market bot. It scans public Kalshi and Polymarket US listings, checks conditional arbitrage, simulates directional Kalshi trades, and keeps a local journal. It uses no keys, connects to no brokerage account and cannot place real orders.
 
-## [Paper agents](https://noahlindblade1.github.io/BOT/docs/#agents)
+## [Bots · Paper trading](https://noahlindblade1.github.io/BOT/docs/#agents)
 
 Three rule-based portfolios start at $10,000 apiece. Stable prioritizes capital preservation, Target aims for a 10% gain, and Lab tests the 15-minute weather rule. Expand **Trace** to inspect each proposal from the CFO through the analyst, quant, skeptic and CEO. The [shared ledger](https://github.com/noahlindblade1/BOT/tree/paper-feed) updates via [hourly GitHub Actions](https://github.com/noahlindblade1/BOT/actions/workflows/agents.yml). Check the UTC timestamp for delays. The [guide](scripts/team.md) covers limits, local accounts and private notifications. This experiment is separate from the $500 historical and prospective studies.
 

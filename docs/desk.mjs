@@ -147,7 +147,7 @@ function modelNotes(k){
 }
 function researchDesk(){
   const r=report(), a=sources.orbital, f=sources.filings
-  const title=heading('Research desk',`<span class="faintPulse"></span>Historical simulations <b class="sep"></b> ${dt(f?.asOf||a?.as_of||'2026-12-29',true)} snapshot`,cta('researchCsv','Export','down')+cta('checks','Review checks','shield',mode,'main'))
+  const title=heading('Research desk',`<span class="faintPulse"></span>Historical simulations <b class="sep"></b> ${dt(f?.asOf||a?.as_of||'2026-12-29',true)} snapshot`,'<a class="botJump" href="#agents">'+icon('agents')+' Paper bots</a>'+cta('researchCsv','Export','down')+cta('checks','Review checks','shield',mode,'main'))
   if(!r)return title+'<div class="box empty">Research data unavailable. Refresh the page to try again.</div>'
   const t=r.test, stress=r.stress, dates=Object.keys(t.daily).sort()
   const keyTabs=Object.keys(names).filter(k=>trials[k]).map(k=>[k,testNames[k]])
@@ -350,20 +350,20 @@ const titleFor={stable:'Stable',target:'Target 10%',lab:'Lab strategy'}
 const teamJobs={stable:'Prioritize capital preservation',target:'Aim for $11,000 · no deadline',lab:'Test our 15-minute weather model'}
 const roles=[['CFO','Risk budget'],['Analyst','Station reports'],['Quant','Odds & size'],['Skeptic','Downside'],['CEO','Final decision']]
 const readTeam=async manual=>{
-  if(teamBusy)return
+  if(teamBusy){if(manual)toast("Checking the latest scan…");return}
   teamBusy=true
   try{
     const remote='https://raw.githubusercontent.com/noahlindblade1/BOT/paper-feed/team.json'
     const online=!window.privateResearch&&!onDevice
-    const url=online?remote:'./team.json'
-    const data=window.privateResearch?sources.team:await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error();return r.json()})
+    const url=online?remote+'?t='+Math.floor(Date.now()/90000):'./team.json'
+    const data=window.privateResearch?sources.team:await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(16000)}).then(r=>{if(!r.ok)throw Error();return r.json()})
     if(data&&data.accounts?.length===3&&Number.isFinite(data.asOf)){
       if(teamData&&data.asOf<teamData.asOf)throw Error('Out-of-order ledger')
       const changed=!teamData||data.asOf>teamData.asOf||disconnected||data.source!==teamData.source
       disconnected=false
       if(changed)teamData=data
       if(manual)toast(changed?'Updated paper accounts':'Showing the latest saved scan')
-      if(location.hash==='#agents'&&!$('#dialog').open&&(changed||(!manual&&Date.now()/1000-data.asOf>Math.max(data.interval*1.7,300))))render()
+      if(location.hash==='#agents'&&!$('#dialog').open&&(changed||!$('.portfolio')||(!manual&&Date.now()/1000-data.asOf>Math.max(data.interval*1.7,300))))render()
     }else if(manual)toast('Waiting for a first scan')
   }catch{
     if(manual)toast('Feed unavailable. Showing the last saved scan.')
@@ -388,34 +388,43 @@ const sparkTeam=a=>{
   return `<svg class="track" viewBox="0 0 260 38" preserveAspectRatio="none" aria-label="Marked equity for the last ${v.length} observations"><path d="M0 ${y(1000000)}H260" stroke="currentColor" opacity=".35" stroke-dasharray="3 4"/><polyline points="${v.map((n,i)=>`${260*i/(v.length-1)},${y(n)}`).join(' ')}" stroke="currentColor" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`
 }
 function agents(){
-  if(!teamData&&!onDevice)teamData=sources.team
+  if(!teamData&&!onDevice&&(window.privateResearch||disconnected))teamData=sources.team
   const s=teamData
   const now=Date.now()/1000, age=now-(s?.asOf||0)
-  const status=window.privateResearch?'Saved snapshot':disconnected?'Disconnected':!s?'Awaiting first scan':s.errors?.length?'Feed incomplete':s.source==='snapshot'?'Saved snapshot':age>Math.max(s.interval*1.7,300)?'Last saved scan':onDevice?'Local scan':'Shared scan'
-  const title=heading('Paper agents',`${status}${s?' · '+tinyTime(s.asOf):''} · Rule-based agents`,cta('teamInfo','Setup','sliders')+(!window.privateResearch?cta('teamRefresh','Refresh','pulse','','main'):''))
-  if(!s)return title+`<div class="box pad copy"><h2>Waiting for the first paper scan</h2><p>Run Start-Agents.cmd or node scripts/start.mjs --team to start the three accounts. The first live check can take a minute.</p></div>`
+  const current=s&&!window.privateResearch&&!disconnected&&!s.errors?.length&&!s.accounts.some(a=>a.staleMarks)&&s.source!=='snapshot'&&age>=-60&&age<=Math.max(s.interval*1.7,300)
+  const status=window.privateResearch?'Offline copy':disconnected?'Feed unavailable':!s?'Connecting':s.errors?.length?'Incomplete scan':s.accounts.some(a=>a.staleMarks)?'Stale prices':s.source==='snapshot'?'Saved snapshot':!current?'Last saved scan':onDevice?'Local feed':'Live feed'
+  const title=heading('Paper trading bots',`<span class="feedState ${current?'fresh':''}">${status}</span>${s?' Last scan '+tinyTime(s.asOf):''}`,cta('teamInfo','Setup','sliders')+(!window.privateResearch?cta('teamRefresh','Refresh','pulse','','main'):''))
+  if(!s)return title+`<div class="box pad copy" role="status"><h2>${onDevice?'Waiting for a local scan':disconnected?'Unable to reach the shared ledger':'Connecting to the trading desk…'}</h2><p>${onDevice?'Launch Start-Agents.cmd or node scripts/start.mjs --team for local accounts. The first scan can take a minute.':'Three $10,000 paper accounts · Stable, Target 10% and Lab. ' +safeSource('https://github.com/noahlindblade1/BOT/tree/paper-feed','View shared ledger')}</p></div>`
   const picks=s.accounts.filter(a=>pickedBook==='all'||pickedBook===a.id)
   const entries=picks.flatMap(a=>a.positions.map(p=>`<tr><td>${titleFor[a.id]}</td><td>${esc(p.title)}</td><td>${cnt(p.qty)}</td><td>${cnt(p.price)}¢</td><td>${teamMoney(p.cost)}</td><td>${p.mark==null?'—':cnt(p.mark)+'¢'}</td><td>${tinyTime(p.at)}</td></tr>`))
   const log=s.reviews.map((r,i)=>({...r,i})).filter(r=>pickedBook==='all'||pickedBook===r.account)
-  return title+`<div class="portfolio gap">${s.accounts.map(a=>`<section class="surface box glow fund" data-book="${a.id}">
-    <div class="row"><h2>${titleFor[a.id]}</h2>${tag(a.positions.length+' open')}</div>
+  return title+`<div class="agentJump gap">
+    <div><b>3 bots</b> <span>·</span> ${s.accounts.reduce((n,a)=>n+a.positions.length,0)} open <span>·</span> ${!window.privateResearch&&s.source==='hosted'?'Hourly scans':onDevice?'Local scans':'Recorded scan'}</div>
+    <div>${cta('teamScroll','Positions','layers','activeTrades','bare')}${cta('teamScroll','Reviews','next','agentLog','bare')}</div></div>
+    <div class="portfolio gap">${s.accounts.map(a=>`<section class="surface box glow fund" data-book="${a.id}">
+    <div class="row"><h2>${titleFor[a.id]}</h2>${cta('teamOpen',a.positions.length+' open','next',a.id,'bookOpen')}</div>
     <div class="descr">${teamJobs[a.id]}</div>
     <div class="fundValue" title="Equity marked to the last bid">${teamMoney(a.equity)} <small class="${tone(a.equity-1000000)}">${pct((a.equity-1000000)/1000000,3)}</small></div>
     ${sparkTeam(a)}
     ${line('Available cash',teamMoney(a.cash))}${line('Capital committed',teamMoney(a.exposure))}${line('Realized P&L',cash(a.realized/100),tone(a.realized))}
     <div class="row infoBar"><span>${cnt(a.closed)} settled${a.staleMarks?' · '+cnt(a.staleMarks)+' stale marks':''}</span>${cta('teamAccount','Risk limits','shield',a.id,'bare')}</div>
    </section>`).join('')}</div>
+   <div class="teamFilter row gap"><h2>Trading activity</h2>${picker('teamPick',pickedBook,[['all','All'],['stable','Stable'],['target','Target'],['lab','Lab']])}</div>
+   <section id="activeTrades" class="box gap tradesNow">${head('Open positions · '+entries.length,'Paper YES entries · Costs include fees and slippage')}${entries.length?table(['Account','Contract','Shares','Fill','Cost','Bid mark','Opened'],entries):'<div class="empty">No open positions for this selection.</div>'}</section>
    <section class="box pad gap teamBrief glow"><div class="row"><h2>CEO briefing</h2>${cta('teamPhone','Phone alerts','pulse','','bare')}</div><p>${esc(s.brief)}</p>
    <div class="descr">${s.source==='hosted'&&!window.privateResearch?'Hourly via GitHub Actions · ':onDevice?'Local runner · ':''}${cnt(s.cycles)} scans · ${cnt(s.stations)} stations · ${cnt(s.books)} books · ${cnt(s.signals)} confirmed signals in the last scan</div>
    ${s.errors?.length?`<div class="note warn">${esc(s.errors.join(' · '))}</div>`:''}
    <div class="handoff">${roles.map(([r,t],i)=>`<div><b>${r}</b><small>${t}</small></div>`+(i<4?icon('next'):'')).join('')}</div></section>
-   <div class="teamFilter row gap"><h2>Decision log</h2>${picker('teamPick',pickedBook,[['all','All'],['stable','Stable'],['target','Target'],['lab','Lab']])}</div>
-   <section class="box gap">${log.length?table(['UTC','Account','Contract','Decision','Review'],log.slice(0,50).map(r=>`<tr><td>${dt(r.at*1000,false,true)}</td><td>${titleFor[r.account]}</td><td>${esc(r.title||r.ticker)}</td><td>${tag(esc(r.decision),r.decision==='Buy'?'posTag':'soft')}</td><td>${cta('teamDetail','Trace','next',r.i,'bare')}</td></tr>`)):'<div class="empty">No qualifying proposals yet. The accounts keep cash until a signal passes review.</div>'}</section>
-   <section class="box gap">${head('Open positions','Simulated YES entries · Opening cost includes fees and slippage')}${entries.length?table(['Account','Contract','Shares','Fill','Cost','Bid mark','Opened'],entries):'<div class="empty">No open positions for this selection.</div>'}</section>
+   <section id="agentLog" class="box gap agentLog">${head('Decision log','Trace an order through each review')}${log.length?table(['UTC','Account','Contract','Decision','Review'],log.slice(0,50).map(r=>`<tr><td>${dt(r.at*1000,false,true)}</td><td>${titleFor[r.account]}</td><td>${esc(r.title||r.ticker)}</td><td>${tag(esc(r.decision),r.decision==='Buy'?'posTag':'soft')}</td><td>${cta('teamDetail','Trace','next',r.i,'bare')}</td></tr>`)):'<div class="empty">No qualifying proposals yet. The accounts keep cash until a signal passes review.</div>'}</section>
    <div class="note">Each simulation starts with $10,000. Equity includes open positions at the last available bid. Review the timestamp before using a saved result. Accounts share observations and can compete for the same liquidity. The 10% target is an objective. Historical checks failed on both earlier samples. No real money is connected.</div>`
 }
 function teamAction(k,v){
   const s=teamData
+  if(k==='teamScroll'||k==='teamOpen'){
+    if(k==='teamOpen'){pickedBook=v;render()}
+    $('#'+(k==='teamOpen'?'activeTrades':v))?.scrollIntoView({behavior:reduce()?'instant':'smooth',block:'start'})
+    return
+  }
   if(k==='teamInfo')return teamNotes()
   if(k==='teamRefresh')return readTeam(true)
   if(k==='teamPick'){pickedBook=v;render();return}
@@ -431,9 +440,9 @@ function teamAction(k,v){
 }
 function mountTeam(){
   clearInterval(teamTimer)
-  if(location.hash!=='#agents'||window.privateResearch)return
+  if((location.hash&&location.hash!=='#agents')||window.privateResearch)return
   const sync=()=>{if(!document.hidden&&!$('#dialog').open)readTeam(false)}
-  if(!teamBusy)sync()
+  if(!teamBusy&&!disconnected&&(!teamData||Math.abs(Date.now()/1000-teamData.asOf)>60))sync()
   teamTimer=setInterval(sync,onDevice?15000:90000)
 }
 function signals(){

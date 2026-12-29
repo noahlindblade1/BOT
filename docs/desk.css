@@ -165,3 +165,49 @@ nav a small{display:none}
 @media(max-width:830px){.portfolio{grid-template-columns:1fr}.fund .descr{min-height:0}.fund .track,.noTrack{width:40%;margin-top:-39px;margin-left:auto}.fund .noTrack{font-size:10px}.fundValue{margin-top:14px}.handoff{display:grid;grid-template-columns:repeat(3,1fr)}.handoff svg{display:none}.teamFilter .switch button{font-size:12px;padding:7px 12px}}
 @media(max-width:560px){.head nav a{font-size:10px;flex-basis:12.5%;min-width:0}.head nav{padding-inline:2px}.fund .track,.noTrack{width:33%}.teamBrief{padding:18px}.handoff small{font-size:10px}.handoff b{font-size:12px}}
 @media(max-width:383px){.head nav a{font-size:9px}.fund .track,.noTrack{width:29%}.fundValue{font-size:21px}.fundValue small{font-size:11px}}
+
+.feedState,.botJump,.agentJump,.agentJump>div{display:flex;align-items:center}
+.feedState{display:inline-flex;gap:6px;font-weight:620;margin-right:8px}
+.feedState:before{content:"";width:7px;height:7px;border-radius:100%;background:currentColor;box-shadow:0 0 0 4px #76839a22}
+.feedState.fresh{color:var(--good)}
+.feedState.fresh:before{box-shadow:0 0 0 4px #2ac78322}
+.botJump{color:var(--blue);font-weight:600;gap:6px;font-size:13px;white-space:nowrap;margin-right:9px}
+.agentJump{justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;margin-top:-9px}
+.agentJump>div{gap:10px}
+.agentJump span{opacity:.6}
+.agentJump button.bare,.bookOpen{font-size:13px;min-height:34px}
+.bookOpen{min-height:32px;padding:4px 10px;gap:2px;color:var(--fund);background:color-mix(in srgb,var(--fund),transparent 92%);box-shadow:none;border-color:transparent;border-radius:999px}
+.bookOpen svg{width:14px}
+.agentLog,.tradesNow{scroll-margin-top:18px}
+@media(max-width:830px){
+.agentJump{margin-top:0}
+.fund{display:grid;grid-template-columns:1fr 1fr 1fr;padding:14px 18px}
+.fund .row,.fund>.descr,.fund .fundValue{grid-column:1/-1}
+.fund .fundValue{font-size:23px;margin:10px 0;grid-row:3;grid-column:1/3}
+.fund .track,.fund .noTrack{grid-column:3;grid-row:3;width:100%;align-self:center;margin:0;max-height:30px;font-size:9px;line-height:1.25}
+.fund .line{display:grid;gap:3px;margin:0;padding:6px 0;border:0;font-size:11px}
+.fund .line strong{font-size:13px}
+.fund .line span{white-space:nowrap}
+.fund .line:nth-last-child(3) span{font-size:0}
+.fund .line:nth-last-child(3) span:after{content:"Committed";font-size:11px}
+.infoBar{margin-top:2px}
+.fund .infoBar button{min-height:31px}
+}
+@media(max-width:650px){
+.title .actions{flex-wrap:wrap}.title .actions .botJump{justify-content:center;width:100%;margin:0}
+.agentJump>div{justify-content:space-between;gap:8px}.agentJump>div:first-child{font-size:12px;flex:1;gap:5px}
+.agentJump>div:nth-child(2){gap:5px}.agentJump button.bare{font-size:12px;padding:0 3px;gap:3px}.agentJump button.bare svg{display:none}
+.agentJump{margin-top:-5px;margin-bottom:10px}.title .subtle{flex-wrap:wrap;row-gap:7px}
+#activeTrades table,#agentLog table{min-width:0;display:block}
+#activeTrades thead,#agentLog thead{position:absolute;clip:rect(0,0,0,0)}
+#activeTrades tbody,#agentLog tbody{display:block}
+#activeTrades tr,#agentLog tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:11px 16px;gap:5px 3px;border-top:1px solid var(--line)}
+#activeTrades tr td,#agentLog tr td{padding:0;border:0;min-width:0;max-width:none;text-align:left;font-size:12px}
+#activeTrades td:first-child,#agentLog td:first-child{grid-column:span 2;color:var(--gray);font-size:11px}
+#activeTrades td:nth-child(2),#agentLog td:nth-child(3){grid-column:1/-1;white-space:normal;font-weight:600}
+#activeTrades td:last-child,#agentLog td:nth-child(2){grid-column:3/-1;grid-row:1;text-align:right;font-size:11px;color:var(--gray)}
+#activeTrades td:nth-child(n+3):before{display:block;color:var(--gray);font-size:10px;margin-bottom:2px}
+#activeTrades td:nth-child(3):before{content:"Shares"}#activeTrades td:nth-child(4):before{content:"Fill"}#activeTrades td:nth-child(5):before{content:"Cost"}#activeTrades td:nth-child(6):before{content:"Bid mark"}
+#agentLog td:last-child{grid-column:3/-1;text-align:right}#agentLog td:nth-child(4){grid-column:1/3;align-self:center}
+}
+@media(max-width:380px){.fund{padding:12px}.fund .line span,.fund .line:nth-last-child(3) span:after{font-size:10px}.agentJump>div{gap:3px}.agentJump>div:first-child{font-size:11px}.agentJump button.bare{font-size:11px}}

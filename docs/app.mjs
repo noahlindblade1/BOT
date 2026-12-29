@@ -1,4 +1,4 @@
-import {workbench} from './desk.mjs'
+import {workbench} from './desk.mjs?v=agents4'
 import {backtest,dailyRange,research,models,defaults,validate} from './engine.mjs'
 
 const $=x=>document.querySelector(x), main=$('#main'), dialog=$('#dialog')
@@ -45,7 +45,7 @@ const link=(href,label)=>`<a class="link grp" href="#${href}">${label}${icon('ne
 const table=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td class="empty" colspan="${cols.length}">No matching rows</td></tr>`}</tbody></table></div>`
 const head=(h,p,action='')=>`<div class="row tabletop"><div><h2>${h}</h2><div class="descr">${p}</div></div>${action}</div>`
 const heading=(h,sub,actions='')=>`<div class="row title"><div><h1>${h}</h1><div class="subtle">${sub}</div></div><div class="actions">${actions}</div></div>`
-const tabs={desk:['Desk','desk'],agents:['Agents','agents'],signals:['Signals','pulse'],overview:['Replay','grid'],models:['Models','flask'],audit:['Audit','shield'],scanner:['Arbitrage','scan'],ledger:['Log','log']}
+const tabs={agents:['Bots','agents'],desk:['Desk','desk'],signals:['Signals','pulse'],overview:['Replay','grid'],models:['Models','flask'],audit:['Audit','shield'],scanner:['Arbitrage','scan'],ledger:['Log','log']}
 const colors=['#69afff','#40d8be','#ab9aff','#f8ac77','#4bd2f5','#f682ba','#88d4c6','#a6b8e7']
 let auditFocus='favoriteFinalist'
 let replication,auditData,sweepData,report,base,scan,scanRows=[],historyRows,ledger,segment='test',kind='equity',settings={...defaults},page=0,mode='all',search='',rowsPage=0,toastTimer,tab,curveObserver
@@ -213,7 +213,7 @@ function fillTrades(){
 let forward
 function forwardCard(){
   const f=forward
-  if(!f)return `<section class="box pad copy gap"><div class="row"><h2>Forward weather test</h2>${tag('Local only')}</div><p class="descr">The 15-minute variation passed five retrospective checks, then failed its first archive check. Record new observations with the same settings over 60 days. Each run starts on the next full date and keeps its own private journal.</p><h3>Run the forward test</h3><p>In the extracted <a href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">project ZIP</a>, launch <code>Start-Forward-Test.cmd</code> on Windows or <code>node scripts/start.mjs --forward</code> on macOS or Linux. Install Node.js 22+ and Python 3.10+ first. Keep the process running. The local Log tab updates every 30 seconds.</p></section>`
+  if(!f)return `<section class="box pad copy gap"><div class="row"><h2>Forward weather test</h2>${tag('Local only')}</div><p class="descr">The 15-minute variation passed five retrospective checks, then failed both archive checks. Record new observations with the same settings over 60 days. Each run starts on the next full date and keeps its own private journal.</p><h3>Run the forward test</h3><p>In the extracted <a href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">project ZIP</a>, launch <code>Start-Forward-Test.cmd</code> on Windows or <code>node scripts/start.mjs --forward</code> on macOS or Linux. Install Node.js 22+ and Python 3.10+ first. Keep the process running. The local Log tab updates every 30 seconds.</p></section>`
   return `<section class="box gap">${head('Forward weather test',`${dt(f.start,true)} – ${dt(f.end,true)} · Last observation ${dt(f.asOf,true,true)} UTC`,tag(f.status,f.passed===true?'posTag':'soft'))}
   <div class="numRow tapeStats">${fig('Stations',f.stations,'Latest scan')}${fig('Eligible books',f.markets,'Observed quotes')}${fig('Signals',f.signals,'Before fills')}${fig('Snapshots',cnt(f.snapshots),'Recorded locally')}</div>
   ${table(['Window','Closed','Open','Reserved','Settled P&L','Max. drawdown'],['validation','test','stress'].map(k=>`<tr><td>${k==='validation'?'Validation':k==='test'?'Later test':'Higher costs'}</td><td>${f[k].count}</td><td>${f[k].open}</td><td>${money(f[k].openCost)}</td><td class="${tone(f[k].pnl)}">${cash(f[k].pnl)}</td><td>${pct(f[k].maxDrawdown,2)}</td></tr>`))}
@@ -223,14 +223,20 @@ function forwardCard(){
 function logPage(){
   const p=ledger
   return heading('Paper trading log',p?`Last update ${dt(p.as_of,true,true)} UTC · ${p.positions.length} positions`:'Local journal · No exchange account connected',fileBtn()+(p?buttonExport():''))+
+  '<div class="box pad gap row"><h2>Simulated portfolios</h2>'+link('agents','Open paper agents')+'</div>'+
   forwardCard()+
   (p?`<div class="grid metrics">${metric('Bankroll',money(p.bankroll),'Including open cost','wallet',0)}${metric('Realized P&L',cash(p.realized),'Settled trades','trend',1)}${metric('Open exposure',money(p.exposure),'Capital committed','layers',2)}${metric('Cash',money(p.cash),'Available to allocate','wallet',3)}</div>${tradeTable(p.positions,'Paper positions')}`:`<section class="box pad gap copy"><h2>Run the paper bot on your computer</h2><h3>1 &nbsp; Get the project</h3><p>Download the <a href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">source ZIP</a>, extract it and install Node.js 22+ and Python 3.10+.</p><h3>2 &nbsp; Start the local dashboard</h3><p>Run <code>Start-Paper-Bot.cmd</code> on Windows or <code>sh start-paper-bot.sh</code> on macOS or Linux. Run <code>Start-Audited-Paper.cmd</code> or <code>node scripts/start.mjs --audited</code> to simulate the smaller favorite finalist with 4% maximum exposure. The first run fetches market history. The scanner waits three minutes between passes. To simulate the exploratory favorite rule explicitly, run <code>Start-Favorite-Paper.cmd</code> or <code>node scripts/start.mjs --favorite</code>.</p><h3>3 &nbsp; Check the journal</h3><p>Open the local dashboard, or load <code>private/ledger.json</code> here. No exchange keys or funds are required. GitHub Pages itself does not run the bot.</p></section>`)+
   `<div class="note ${report.passed?'':'warn'}">Default model gate for this report is ${report.passed?'passed for paper testing.':'on hold. Automatic trading stays in cash when the historical checks fail.'} ${link('models','View checks')}</div>`
 }
+let studiesReady=false,failedResearch=false
 function render(){
-  tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'desk'
+  tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'agents'
   desk.nav(tab)
   curveObserver?.disconnect()
+  if(tab!=='agents'&&!studiesReady){
+    main.innerHTML='<div class="box empty" role="status">'+(failedResearch?'Saved research unavailable.':'Loading research…')+' <a class="link" href="#agents">View paper agents</a></div>'
+    return
+  }
   main.innerHTML=({desk:desk.researchDesk,agents:desk.agents,signals:desk.signals,overview,models:modelsPage,audit:auditPage,scanner:scannerPage,ledger:logPage})[tab]()
   polish()
   desk.polish(tab)
@@ -381,6 +387,8 @@ main.onchange=e=>{if(e.target.id==='filter'){rowsPage=0;mode=e.target.value;fill
 window.onhashchange=()=>{page=rowsPage=0;search='';mode='all';render();scrollTo(0,0)}
 const desk=workbench({$,main,icon,esc,cnt,amount,dt,cash,money,tone,pct,tag,link,line,modal,toast,table,head,heading,download,tabs,render})
 async function init(){
+  if((!location.hash||location.hash==='#bots')&&!window.privateResearch)window.history.replaceState(null,'','#agents')
+  if(!window.privateResearch)render()
   const loading=desk.ready(window.privateResearch)
   if(window.privateResearch){replication=window.privateResearch.replication;auditData=window.privateResearch.audit;sweepData=window.privateResearch.sweep}
   else {
@@ -410,9 +418,10 @@ async function init(){
   }
   await loading
   if(extra)segment='extra'
-  render()
+  studiesReady=true
+  if(tab!=='agents'||window.privateResearch||!$('.portfolio'))render()
 }
-init().catch(e=>{main.innerHTML=`<section class="box empty"><p>Report unavailable. ${esc(e.message)}</p>${fileBtn()}</section>`})
+init().catch(e=>{failedResearch=true;if(tab==='agents')return;main.innerHTML=`<section class="box empty"><p>Report unavailable. ${esc(e.message)}</p>${fileBtn()}</section>`})
 
 
 // The logo adapts the Rare UI Fluid Orb shader, copyright (c) 2026 Swami Malode.
