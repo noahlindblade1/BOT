@@ -1,12 +1,12 @@
 # Market Lab
 
-[Open the dashboard](https://noahlindblade1.github.io/BOT/) · [Data and sampling](data/README.md) · [Parameter search](scripts/sweep.md) · [Independent audit](scripts/audit.md)
+[Open the dashboard](https://noahlindblade1.github.io/BOT/) · [Data and sampling](data/README.md) · [Parameter search](scripts/sweep.md) · [Independent audit](scripts/audit.md) · [Separate archive check](scripts/extension.md)
 
 Market Lab is a paper prediction-market bot. It scans public Kalshi and Polymarket US listings, checks conditional arbitrage, simulates directional Kalshi trades, and keeps a local journal. It uses no keys, connects to no brokerage account and cannot place real orders.
 
 ## Read the results
 
-The dashboard separates the retrospective favorite replay, original validation and test, and a later search across millions of settings. The historical data covers 6,756 quoted contracts from 1,135 distinct Kalshi events in nine non-sports categories from November 14 through December 29, 2026 UTC. Of these, 5,931 contracts were quoted at the first eligible observation for their event. The source is a selected sample of settled contracts with two-sided quotes. There is no historical Polymarket US performance claim.
+The dashboard separates the retrospective favorite replay, original validation and test, and a later search across millions of settings. The original research covers 6,756 quoted contracts from 1,135 distinct Kalshi events in nine non-sports categories from November 14 through December 29, 2026 UTC. Of these, 5,931 contracts were quoted at the first eligible observation for their event. The source is a selected sample of settled contracts with two-sided quotes. There is no historical Polymarket US performance claim.
 
 | Experiment | Trades | Net P&L | Interpretation |
 | --- | ---: | ---: | --- |
@@ -19,6 +19,18 @@ The dashboard separates the retrospective favorite replay, original validation a
 The full-period favorite gained 16.01% on a $500 starting bankroll and returned 3.62% of total dollars staked. Its maximum drawdown based on settled equity was 5.62%. The same 14-date comparison is much weaker. No rule established a repeatable advantage after accounting for selection and costs. The default auto strategy stays in cash on this dataset.
 
 The expanded search evaluated 2,654,208 configurations. Repeated decisions produced approximately 245,838 distinct fill sequences. The 2,000,000 simulated risk paths reuse observed blocks of settlement days. For the smaller favorite finalist, 26.82% of the 14-day paths ended below $500. Its six crypto trades earned $5.89 of the $5.99 profit. The Audit tab lets you change the rule and see how removing any one category affected profit. These are research diagnostics. They cannot demonstrate flawless performance or guaranteed arbitrage.
+
+### Additional archive check
+
+After [freezing the rules](https://github.com/noahlindblade1/BOT/commit/6ccff05bcc369645ecf6f85306daaa94158157f8), we collected 253 more events in eight categories from October 1 through November 13. This brings total historical coverage to 7,009 contracts from 1,388 distinct events. The archive check takes only one candidate per event, which limits comparison with the original sample. All five rules were tested unchanged. The dashboard shows this sample separately on the Audit tab.
+
+| Rule | Oct 1–Nov 13 | Nov 14–23 | Dec 16–29 |
+| --- | ---: | ---: | ---: |
+| Validation winner | +$11.78 | −$51.68 | −$48.34 |
+| Probability shrinkage finalist | −$151.65 | −$100.73 | −$5.44 |
+| Smaller favorite finalist | −$19.48 | +$4.55 | +$5.99 |
+
+No finalist was profitable in all three checks. Each column starts fresh at $500. In the additional sample the smaller favorite won 49 out of 60 positions, yet lost $19.48 after costs. It paid high prices for likely outcomes, so a handful of losses erased the small gains on many winners.
 
 ## Use the dashboard
 
@@ -45,6 +57,7 @@ From the repository root, use `python` in place of `python3` if needed.
 ```sh
 python3 scripts/history.py
 python3 scripts/history.py --prior
+python3 scripts/extension.py
 python3 scanner.py
 node scripts/report.mjs
 node scripts/offline.mjs
@@ -68,13 +81,14 @@ The live paper runner checks first-seen quotes after the first hour boundary. It
 
 ### Verification
 
-The optional independent Python audit requires NumPy. The search requires a C++17 compiler. For full reproduction, build both histories and run the report commands before the following steps.
+The optional independent Python audit requires NumPy. The search requires a C++17 compiler. For full reproduction, build all three histories and run the report commands before the following steps.
 
 ```sh
 python3 -m pip install numpy
 node scripts/sweep.mjs
 node scripts/report.mjs
 python3 scripts/audit.py
+python3 scripts/replication.py
 node --test tests/*.mjs
 python3 -m unittest discover -s tests -p '*test*.py'
 node scripts/sweep-view.mjs --verify

@@ -38,7 +38,8 @@ const head=(h,p,action='')=>`<div class="row tabletop"><div><h2>${h}</h2><div cl
 const heading=(h,sub,actions='')=>`<div class="row title"><div><h1>${h}</h1><div class="subtle">${sub}</div></div><div class="actions">${actions}</div></div>`
 const tabs={overview:['Overview','grid'],models:['Models','flask'],audit:['Audit','shield'],scanner:['Arbitrage','scan'],ledger:['Paper log','log']}
 const colors=['#69afff','#40d8be','#ab9aff','#f8ac77','#4bd2f5','#f682ba','#88d4c6','#a6b8e7']
-let auditData,sweepData,report,base,scan,scanRows=[],historyRows,ledger,segment='test',kind='equity',settings={...defaults},page=0,mode='all',search='',rowsPage=0,toastTimer,tab,curveObserver
+let auditFocus='favoriteFinalist'
+let replication,auditData,sweepData,report,base,scan,scanRows=[],historyRows,ledger,segment='test',kind='equity',settings={...defaults},page=0,mode='all',search='',rowsPage=0,toastTimer,tab,curveObserver
 const isLocal=location.origin==='http://127.0.0.1:8787'
 let extra,comparisons
 const dataView=()=>segment==='extra'?extra:report[segment]
@@ -129,7 +130,7 @@ function overview(){
   </section>
   <a href="#audit" class="box auditLink"><div class="row"><h3>Research audit</h3>${icon('next')}</div><div class="bigcount">${sweepData?cnt(sweepData.runs):cnt(report.overall.events)}</div><div class="mini">${sweepData?'Portfolio backtests':'Historical events'} · ${auditData?'Monte Carlo results':'View checks'}</div></a>
   </div></div>
-  ${full&&extra.range?`<section class="box pad gap copy"><div class="row"><h2>How reliable was the gain?</h2>${tag('Exploratory','warn')}</div><p class="descr">Resampling ${extra.range.days} settlement days 5,000 times gave a middle 95% P&amp;L range of <strong>${cash(extra.range.low)} to ${cash(extra.range.high)}</strong>. ${extra.range.low<0?'This range includes a loss. ':''}It assumes independent days and does not account for model selection. In the original final period, adding 1¢ of slippage changed the result from ${cash(extra.originalWindow.pnl)} to ${cash(extra.originalStress.pnl)}.</p></section>`:''}
+  ${full&&extra.range?`<section class="box pad gap copy"><div class="row"><h2>How reliable was the gain?</h2>${tag('Exploratory','warn')}</div><p class="descr">Resampling ${extra.range.days} settlement days 5,000 times gave a middle 95% P&amp;L range of <strong>${cash(extra.range.low)} to ${cash(extra.range.high)}</strong>. ${extra.range.low<0?'This range includes a loss. ':''}It assumes independent days and does not account for model selection. In the original final period, adding 1¢ of slippage changed the result from ${cash(extra.originalWindow.pnl)} to ${cash(extra.originalStress.pnl)}. ${replication?'On the separate October–November sample this rule returned <strong>'+cash(replication.results.find(x=>x.name==='favorite').standard.pnl)+'</strong>.':''}</p></section>`:''}
   <section class="box gap">${head('Performance by category',`${cnt(s.markets)} scored contracts · ${cats.filter(c=>c.markets).length} categories in this period`,extra?link('models','View analysis'):segmentSwitch())}
   ${table(['Category','Contracts','Trades','Win rate','Staked','Net profit','ROI'],cats.map((c,i)=>`<tr><td><div class="grp"><span class="dot" style="color:${colors[i%colors.length]}"></span>${esc(c.category)}</div></td><td><div class="barGroup"><div class="bar"><i style="width:${100*c.markets/most}%;background:${colors[i%colors.length]}"></i></div>${cnt(c.markets)}</div></td><td>${c.count}</td><td>${pct(c.count?c.wins/c.count:null)}</td><td>${money(c.cost)}</td><td class="${tone(c.pnl)}">${cash(c.pnl)}</td><td class="${tone(c.pnl)}">${pct(c.cost?c.pnl/c.cost:null)}</td></tr>`))}
   <div class="explain">ROI uses total dollars staked. Return uses starting bankroll. ${full?'This is a retrospective check. The rule was chosen after inspecting the data.':tested()?'The test period was excluded from model selection.':`${s.unsettled} open trades excluded from validation P&L.`} All dates are UTC.</div></section>
@@ -362,10 +363,10 @@ async function init(){
   try{theme=localStorage.getItem('ml-theme')||theme}catch{}
   setTheme(theme)
   $('#theme').onclick=()=>{setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');plot()}
-  if(window.privateResearch){auditData=window.privateResearch.audit;sweepData=window.privateResearch.sweep}
+  if(window.privateResearch){replication=window.privateResearch.replication;auditData=window.privateResearch.audit;sweepData=window.privateResearch.sweep}
   else {
     const readReport=async name=>{try{const res=await fetch('./'+name+'.json');return res.ok?await res.json():null}catch{return null}}
-    ;[auditData,sweepData]=await Promise.all(['audit','sweep'].map(readReport))
+    ;[auditData,sweepData,replication]=await Promise.all(['audit','sweep','replication'].map(readReport))
   }
 
   if(isLocal){
@@ -528,7 +529,6 @@ function polish(){
   })
 }
 window.addEventListener('resize',()=>navMove($('nav a.active')))
-let auditFocus='favoriteFinalist'
 function auditPage(){
   const a=auditData,g=sweepData
   if(!a||!g)return heading('Research audit','Reference reports are unavailable.')+`<div class="box pad copy"><p>Regenerate the reference reports with the audit and parameter search scripts in the repository.</p></div>`
@@ -539,7 +539,8 @@ function auditPage(){
   const selector=`<select aria-label="Risk sample" id="risk">${Object.entries(choices).map(([k,n])=>`<option value="${k}" ${k===auditFocus?'selected':''}>${n}</option>`).join('')}</select>`
   const trialRows=g.finalists.map(x=>{
     const c=x.settings
-    return `<tr><td><div class="grp">${models[c.model]}${x.index===g.selected.index?tag('Selected','soft'):''}</div><small>${pct(c.kelly,1)} Kelly · ${money(c.cap)} cap · ${cent(c.maxSpread)} spread</small></td><td>${cash(x.validation.pnl)}</td><td>${money(x.validation.exposure)}</td><td>${x.test.count}</td><td class="${tone(x.test.pnl)}">${cash(x.test.pnl)}</td><td class="${tone(x.stress.pnl)}">${cash(x.stress.pnl)}</td><td class="${tone(x.prior.pnl)}">${cash(x.prior.pnl)}</td><td>${x.adjustedP.toFixed(3)}</td></tr>`
+    const earlier=replication?.results.find(y=>y.name===c.model+'Finalist')?.standard.pnl
+    return `<tr><td><div class="grp">${models[c.model]}${x.index===g.selected.index?tag('Selected','soft'):''}</div><small>${pct(c.kelly,1)} Kelly · ${money(c.cap)} cap · ${cent(c.maxSpread)} spread</small></td><td>${cash(x.validation.pnl)}</td><td>${money(x.validation.exposure)}</td><td>${x.test.count}</td><td class="${tone(x.test.pnl)}">${cash(x.test.pnl)}</td><td class="${tone(x.stress.pnl)}">${cash(x.stress.pnl)}</td><td class="${tone(x.prior.pnl)}">${cash(x.prior.pnl)}</td>${earlier==null?'':`<td class="${tone(earlier)}">${cash(earlier)}</td>`}<td>${x.adjustedP.toFixed(3)}</td></tr>`
   })
   const riskLine=(name,value,cls)=>line(name,cash(value),cls||tone(value))
   return heading('Research audit','Fixed historical samples · Read-only reference results',btn('exportAudit','Export audit','down')+btn('trial','Favorite settings','sliders','main'))+
@@ -550,8 +551,8 @@ function auditPage(){
     ${metric('Selected test P&L',cash(g.selected.test.pnl),`${g.selected.test.count} later trades`,'lower',3,[],tone(g.selected.test.pnl))}
   </div>
   <section class="box gap">${head('One finalist per model','Candidates ranked on validation alone. The highest score selected the contrarian strategy.',tag(g.passed?'Passed':'Failed checks',g.passed?'posTag':'warn'))}
-    ${table(['Rule','Validation','Open cost','Test trades','Test P&L','2¢ slippage','Prior P&L','Adj. p'],trialRows)}
-    <div class="explain">Replays share the same history. Of ${cnt(g.runs)} configurations, ${cnt(g.eligible)} settled at least 20 trades on five or more dates. ${cnt(g.netPositive)} stayed positive after subtracting outstanding costs in validation. The adjusted p-value corrects for searching many settings. The test window had already been seen during earlier research.</div>
+    ${table(['Rule','Validation','Open cost','Test trades','Dec 16–29','Test at 2¢','Nov 14–23',...(replication?['Oct 1–Nov 13']:[]),'Adj. p'],trialRows)}
+    <div class="explain">Replays share the same history. Of ${cnt(g.runs)} configurations, ${cnt(g.eligible)} settled at least 20 trades on five or more dates. ${cnt(g.netPositive)} stayed positive after subtracting outstanding costs in validation. The adjusted p-value corrects for searching many settings. The December test dates had been seen during earlier research. The October–November archive check used separate events collected after settings were fixed.</div>
   </section>
   <div class="grid infoGrid"><section class="box pad copy">
     <div class="row riskHeading"><h2>Loss frequency</h2>${selector}</div>
@@ -571,6 +572,7 @@ function auditPage(){
     ${line('Brier score / market',`${h.brier.toFixed(4)} / ${h.marketBrier.toFixed(4)}`)}
     <div class="note">This cost check keeps every fill fixed. The finalist table reruns the strategy at a higher price, so quantities and trade selection can change.</div>
   </section></div>
+  ${replicationTable(replication)}
   ${categoryAudit(h,choices[auditFocus])}
   <section class="box pad copy gap"><div class="row"><h2>Independent reconciliation</h2>${tag(`${cnt(i.reconciledTrades)} records · ${i.reconciledLedgers} ledgers`,'posTag')}</div>
   <div class="grid infoGrid" style="margin:12px 0 0"><div>${line('Quoted contracts',cnt(i.main.contracts+i.prior.contracts))}${line('Distinct events',cnt(i.main.events+i.prior.events))}${line('Repeated tickers / overlapping events',`${i.duplicateTickers} / ${i.overlappingEvents}`)}</div><div>
@@ -578,6 +580,15 @@ function auditPage(){
   <div class="rule"></div><p>Separate Python and JavaScript replays agree on the ledger totals. Very close expected values can change the selected ticker. The archive excludes unresolved markets and does not establish fill depth. No model passed the evidence threshold for automatic trading.</p>
   </section>`
 }
+function replicationTable(data){
+   if(!data?.results?.length)return ''
+   const names={favoriteFinalist:'Favorite finalist',shrinkFinalist:'Shrinkage finalist',reversionFinalist:'Contrarian finalist',favorite:'¼ Kelly favorite',original:'Original contrarian'}
+   const rows=data.results.map(({name,standard:s,stress:t})=>`<tr><td>${names[name]}</td><td>${cnt(s.count)}</td><td>${pct(s.count?s.wins/s.count:null)}</td><td class="${tone(s.pnl)}">${cash(s.pnl)}</td><td class="${tone(t.pnl)}">${cash(t.pnl)}</td><td>${pct(s.maxDrawdown,2)}</td><td>${money(s.cost)}</td></tr>`)
+   return `<section class="box gap replication">${head('Separate historical check',`${dt(data.firstQuote)} – ${dt(data.lastSettlement,true)} · ${cnt(data.events)} new events in ${cnt(data.categories)} categories`,tag('Settings frozen','soft'))}
+   ${table(['Rule','Trades','Win rate','Net profit','2¢ slippage','Drawdown','Staked'],rows)}
+   <div class="explain">We fixed these rules before collecting the older quotes. Each starts with $500. The archive sample took one candidate contract per event, which can change the choices available to the bot. These events were excluded from the search, overview and risk simulations. The two engines reconciled ${cnt(data.checked)} trade records across both price assumptions.</div>
+   </section>`
+ }
 function categoryAudit(h,label){
   const parts=h.byCategory
   if(!parts?.length)return ''
@@ -596,7 +607,7 @@ function categoryAudit(h,label){
 }
 function inspectFinalist(){
   const f=sweepData.finalists.find(x=>x.settings.model==='favorite'),s=f.settings
-  modal('Favorite tilt finalist',`<p class="descr">The favorite model’s highest-ranked validation rule had positive later and prior results. It had ${f.validation.unsettled} unresolved positions at selection. The original search winner was contrarian.</p><div class="rule"></div>
+  modal('Favorite tilt finalist',`<p class="descr">The favorite model’s highest-ranked validation rule had positive later and prior results. It had ${f.validation.unsettled} unresolved positions at selection. The contrarian won the search. The smaller favorite lost money on the separate October–November check.</p><div class="rule"></div>
     ${line('Kelly multiplier',amount(s.kelly)+'×')}${line('Maximum stake',money(s.cap))}${line('Total open risk',pct(s.maxExposure))}${line('Maximum spread',cent(s.maxSpread))}${line('Midpoint range',`${pct(s.minTail)} – ${pct(1-s.minTail)}`)}${line('Test return',pct(f.test.pnl/s.bankroll,2))}
     <div class="note warn">The adjusted p-value is ${f.adjustedP.toFixed(3)}. This is an exploratory paper configuration. The backtest does not establish a repeatable edge.</div>
     ${btn('saveTrial','Save paper settings','down','main')}`)
@@ -608,5 +619,5 @@ document.addEventListener('click',e=>{
   const k=e.target.closest('[data-action]')?.dataset.action
   if(k==='trial')inspectFinalist()
   if(k==='saveTrial')download('audited-paper.json',JSON.stringify(sweepData.finalists.find(x=>x.settings.model==='favorite').settings,null,2),'application/json')
-  if(k==='exportAudit')download('market-lab-audit.json',JSON.stringify({sweep:sweepData,audit:auditData},null,2),'application/json')
+  if(k==='exportAudit')download('market-lab-audit.json',JSON.stringify({sweep:sweepData,audit:auditData,replication},null,2),'application/json')
 })

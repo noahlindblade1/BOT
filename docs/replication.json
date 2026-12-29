@@ -1,0 +1,548 @@
+{
+  "sourceSHA256": "5da7d66b1d8fef9c649269d40777d7e2a15d0752d7730aa6f6e3953b0a255701",
+  "firstQuote": "2026-10-01T01:00:00Z",
+  "lastSettlement": "2026-11-13T18:31:14.569903+00:00",
+  "lockedAt": "6ccff05bcc369645ecf6f85306daaa94158157f8",
+  "contracts": 253,
+  "events": 253,
+  "simultaneous": 253,
+  "exclusiveEvents": 133,
+  "exclusiveMultipleWinners": 0,
+  "exclusiveWithoutWinner": 112,
+  "exclusiveWithoutWinnerAtEntry": 112,
+  "categories": 8,
+  "series": 19,
+  "checked": 722,
+  "ties": {
+    "nearTies": 0,
+    "equivalentSelections": 0
+  },
+  "results": [
+    {
+      "name": "reversionFinalist",
+      "settings": {
+        "bankroll": 500,
+        "slip": 0.01,
+        "maxExposure": 0.04,
+        "cap": 3,
+        "kelly": 0.4,
+        "minTail": 0.075,
+        "maxSpread": 0.03,
+        "minEdge": 0,
+        "model": "reversion"
+      },
+      "standard": {
+        "pnl": 11.78,
+        "count": 50,
+        "maxOpen": 16.94,
+        "maxDrawdown": 0.06119103637135037,
+        "unsettled": 0,
+        "brier": 0.13007294093462304,
+        "marketBrier": 0.12291788537549414,
+        "wins": 13,
+        "markets": 253,
+        "fees": 7.62,
+        "cost": 141.22
+      },
+      "categories": [
+        {
+          "category": "Climate and Weather",
+          "markets": 86,
+          "count": 33,
+          "wins": 6,
+          "pnl": -14,
+          "cost": 94
+        },
+        {
+          "category": "Financials",
+          "markets": 65,
+          "count": 6,
+          "wins": 1,
+          "pnl": -7.01,
+          "cost": 17.01
+        },
+        {
+          "category": "Commodities",
+          "markets": 41,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        },
+        {
+          "category": "Politics",
+          "markets": 22,
+          "count": 4,
+          "wins": 2,
+          "pnl": 7.5,
+          "cost": 11.5
+        },
+        {
+          "category": "Economics",
+          "markets": 21,
+          "count": 4,
+          "wins": 2,
+          "pnl": 1.98,
+          "cost": 10.02
+        },
+        {
+          "category": "Science and Technology",
+          "markets": 10,
+          "count": 3,
+          "wins": 2,
+          "pnl": 23.31,
+          "cost": 8.69
+        },
+        {
+          "category": "Entertainment",
+          "markets": 6,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        },
+        {
+          "category": "Crypto",
+          "markets": 2,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        }
+      ],
+      "stress": {
+        "pnl": 4.94,
+        "count": 49,
+        "maxOpen": 17.29,
+        "maxDrawdown": 0.061008941470461875,
+        "unsettled": 0,
+        "brier": 0.13007294093462304,
+        "marketBrier": 0.12291788537549414,
+        "wins": 12,
+        "markets": 253,
+        "fees": 7.27,
+        "cost": 136.06
+      }
+    },
+    {
+      "name": "shrinkFinalist",
+      "settings": {
+        "bankroll": 500,
+        "slip": 0.01,
+        "maxExposure": 0.05,
+        "cap": 3,
+        "kelly": 0.125,
+        "minTail": 0.025,
+        "maxSpread": 0.04,
+        "minEdge": 0.0275,
+        "model": "shrink"
+      },
+      "standard": {
+        "pnl": -151.65,
+        "count": 85,
+        "maxOpen": 22.91,
+        "maxDrawdown": 0.3033,
+        "unsettled": 0,
+        "brier": 0.12994807905138323,
+        "marketBrier": 0.12291788537549414,
+        "wins": 5,
+        "markets": 253,
+        "fees": 14.02,
+        "cost": 226.65
+      },
+      "categories": [
+        {
+          "category": "Climate and Weather",
+          "markets": 86,
+          "count": 36,
+          "wins": 2,
+          "pnl": -61.04,
+          "cost": 98.04
+        },
+        {
+          "category": "Financials",
+          "markets": 65,
+          "count": 3,
+          "wins": 0,
+          "pnl": -7.38,
+          "cost": 7.38
+        },
+        {
+          "category": "Commodities",
+          "markets": 41,
+          "count": 26,
+          "wins": 1,
+          "pnl": -59.18,
+          "cost": 70.18
+        },
+        {
+          "category": "Politics",
+          "markets": 22,
+          "count": 12,
+          "wins": 0,
+          "pnl": -28.67,
+          "cost": 28.67
+        },
+        {
+          "category": "Economics",
+          "markets": 21,
+          "count": 4,
+          "wins": 0,
+          "pnl": -11.81,
+          "cost": 11.81
+        },
+        {
+          "category": "Science and Technology",
+          "markets": 10,
+          "count": 4,
+          "wins": 2,
+          "pnl": 16.43,
+          "cost": 10.57
+        },
+        {
+          "category": "Entertainment",
+          "markets": 6,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        },
+        {
+          "category": "Crypto",
+          "markets": 2,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        }
+      ],
+      "stress": {
+        "pnl": -151.61,
+        "count": 79,
+        "maxOpen": 22.9,
+        "maxDrawdown": 0.30322000000000005,
+        "unsettled": 0,
+        "brier": 0.12994807905138323,
+        "marketBrier": 0.12291788537549414,
+        "wins": 4,
+        "markets": 253,
+        "fees": 12.54,
+        "cost": 203.61
+      }
+    },
+    {
+      "name": "favoriteFinalist",
+      "settings": {
+        "bankroll": 500,
+        "slip": 0.01,
+        "maxExposure": 0.04,
+        "cap": 5,
+        "kelly": 0.15,
+        "minTail": 0.035,
+        "maxSpread": 0.03,
+        "minEdge": 0,
+        "model": "favorite"
+      },
+      "standard": {
+        "pnl": -19.48,
+        "count": 60,
+        "maxOpen": 19.69,
+        "maxDrawdown": 0.057344777353439125,
+        "unsettled": 0,
+        "brier": 0.1229954018864415,
+        "marketBrier": 0.12291788537549414,
+        "wins": 49,
+        "markets": 253,
+        "fees": 2.62,
+        "cost": 251.48
+      },
+      "categories": [
+        {
+          "category": "Climate and Weather",
+          "markets": 86,
+          "count": 42,
+          "wins": 36,
+          "pnl": -3.62,
+          "cost": 176.62
+        },
+        {
+          "category": "Financials",
+          "markets": 65,
+          "count": 6,
+          "wins": 5,
+          "pnl": 0.99,
+          "cost": 26.01
+        },
+        {
+          "category": "Commodities",
+          "markets": 41,
+          "count": 1,
+          "wins": 1,
+          "pnl": 0.03,
+          "cost": 0.97
+        },
+        {
+          "category": "Politics",
+          "markets": 22,
+          "count": 4,
+          "wins": 3,
+          "pnl": -3.79,
+          "cost": 18.79
+        },
+        {
+          "category": "Economics",
+          "markets": 21,
+          "count": 4,
+          "wins": 3,
+          "pnl": -3.59,
+          "cost": 18.59
+        },
+        {
+          "category": "Science and Technology",
+          "markets": 10,
+          "count": 3,
+          "wins": 1,
+          "pnl": -9.5,
+          "cost": 10.5
+        },
+        {
+          "category": "Entertainment",
+          "markets": 6,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        },
+        {
+          "category": "Crypto",
+          "markets": 2,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        }
+      ],
+      "stress": {
+        "pnl": -17.38,
+        "count": 49,
+        "maxOpen": 19.93,
+        "maxDrawdown": 0.05120910384068278,
+        "unsettled": 0,
+        "brier": 0.1229954018864415,
+        "marketBrier": 0.12291788537549414,
+        "wins": 39,
+        "markets": 253,
+        "fees": 2.14,
+        "cost": 205.38
+      }
+    },
+    {
+      "name": "favorite",
+      "settings": {
+        "model": "favorite",
+        "bankroll": 500,
+        "kelly": 0.25,
+        "minEdge": 0.02,
+        "cap": 10,
+        "slip": 0.01,
+        "maxExposure": 0.2
+      },
+      "standard": {
+        "pnl": -41.05,
+        "count": 64,
+        "maxOpen": 66.94,
+        "maxDrawdown": 0.12550583770596546,
+        "unsettled": 0,
+        "brier": 0.1229954018864415,
+        "marketBrier": 0.12291788537549414,
+        "wins": 51,
+        "markets": 253,
+        "fees": 6.82,
+        "cost": 596.05
+      },
+      "categories": [
+        {
+          "category": "Climate and Weather",
+          "markets": 86,
+          "count": 36,
+          "wins": 31,
+          "pnl": 5.38,
+          "cost": 337.62
+        },
+        {
+          "category": "Financials",
+          "markets": 65,
+          "count": 6,
+          "wins": 5,
+          "pnl": 1.49,
+          "cost": 56.51
+        },
+        {
+          "category": "Commodities",
+          "markets": 41,
+          "count": 10,
+          "wins": 8,
+          "pnl": -6.28,
+          "cost": 88.28
+        },
+        {
+          "category": "Politics",
+          "markets": 22,
+          "count": 6,
+          "wins": 4,
+          "pnl": -15.16,
+          "cost": 57.16
+        },
+        {
+          "category": "Economics",
+          "markets": 21,
+          "count": 3,
+          "wins": 2,
+          "pnl": -8.09,
+          "cost": 28.09
+        },
+        {
+          "category": "Science and Technology",
+          "markets": 10,
+          "count": 3,
+          "wins": 1,
+          "pnl": -18.39,
+          "cost": 28.39
+        },
+        {
+          "category": "Entertainment",
+          "markets": 6,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        },
+        {
+          "category": "Crypto",
+          "markets": 2,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        }
+      ],
+      "stress": {
+        "pnl": -32.45,
+        "count": 20,
+        "maxOpen": 37.82,
+        "maxDrawdown": 0.0799634362021342,
+        "unsettled": 0,
+        "brier": 0.1229954018864415,
+        "marketBrier": 0.12291788537549414,
+        "wins": 14,
+        "markets": 253,
+        "fees": 2.3,
+        "cost": 190.45
+      }
+    },
+    {
+      "name": "original",
+      "settings": {
+        "model": "reversion",
+        "bankroll": 500,
+        "kelly": 0.25,
+        "minEdge": 0.02,
+        "cap": 10,
+        "slip": 0.01,
+        "maxExposure": 0.2
+      },
+      "standard": {
+        "pnl": -322.59,
+        "count": 153,
+        "maxOpen": 61.91,
+        "maxDrawdown": 0.67084,
+        "unsettled": 0,
+        "brier": 0.13007294093462304,
+        "marketBrier": 0.12291788537549414,
+        "wins": 14,
+        "markets": 253,
+        "fees": 33.96,
+        "cost": 585.59
+      },
+      "categories": [
+        {
+          "category": "Climate and Weather",
+          "markets": 86,
+          "count": 69,
+          "wins": 5,
+          "pnl": -180.06,
+          "cost": 274.06
+        },
+        {
+          "category": "Financials",
+          "markets": 65,
+          "count": 12,
+          "wins": 1,
+          "pnl": -28.32,
+          "cost": 53.32
+        },
+        {
+          "category": "Commodities",
+          "markets": 41,
+          "count": 35,
+          "wins": 2,
+          "pnl": -84.02,
+          "cost": 111.02
+        },
+        {
+          "category": "Politics",
+          "markets": 22,
+          "count": 20,
+          "wins": 3,
+          "pnl": -41.03,
+          "cost": 74.03
+        },
+        {
+          "category": "Economics",
+          "markets": 21,
+          "count": 12,
+          "wins": 1,
+          "pnl": -30.39,
+          "cost": 44.39
+        },
+        {
+          "category": "Science and Technology",
+          "markets": 10,
+          "count": 4,
+          "wins": 2,
+          "pnl": 42.86,
+          "cost": 27.14
+        },
+        {
+          "category": "Entertainment",
+          "markets": 6,
+          "count": 0,
+          "wins": 0,
+          "pnl": 0,
+          "cost": 0
+        },
+        {
+          "category": "Crypto",
+          "markets": 2,
+          "count": 1,
+          "wins": 0,
+          "pnl": -1.63,
+          "cost": 1.63
+        }
+      ],
+      "stress": {
+        "pnl": -230.07,
+        "count": 113,
+        "maxOpen": 51.55,
+        "maxDrawdown": 0.50118,
+        "unsettled": 0,
+        "brier": 0.13007294093462304,
+        "marketBrier": 0.12291788537549414,
+        "wins": 12,
+        "markets": 253,
+        "fees": 27.11,
+        "cost": 477.07
+      }
+    }
+  ]
+}
