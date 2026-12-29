@@ -23,6 +23,7 @@ from email.utils import parsedate_to_datetime
 from itertools import combinations
 import json
 from pathlib import Path
+import re
 from tempfile import NamedTemporaryFile
 import time
 from urllib.error import HTTPError
@@ -104,7 +105,8 @@ def _price_set(legs, floor, rate, cap, slip):
     best = None
     for q in range(upper, 0, -1):
         fees = sum((q * f).quantize(CENT, rounding=ROUND_CEILING) for f in fee_per_leg)
-        cost = (premium + reserve) * q + fees
+        debits = sum(((p + slip) * q).quantize(CENT, rounding=ROUND_CEILING) for p in prices)
+        cost = debits + fees
         if cost > cap:
             continue
         net = floor * q - cost
@@ -114,8 +116,10 @@ def _price_set(legs, floor, rate, cap, slip):
             break
     if best:
         net, q, fees, cost = best
-        return dict(qty=q, premium=float(premium * q), fees=float(fees),
-                    slippage=float(reserve * q), cost=float(cost), payout=q * floor,
+        # The slippage allowance includes a conservative cent ceiling per debit.
+        rounding = cost - fees - (premium + reserve) * q
+        return dict(qty=q, premium=float(premium * q), fees=float(fees), rounding=float(rounding),
+                    slippage=float(reserve * q + rounding), cost=float(cost), payout=q * floor,
                     net=float(net), fee_rate=float(rate), legs=list(legs))
 
 
@@ -144,7 +148,58 @@ def _basket(info, nos, rate, cap, slip):
             if price and (not best or price["net"] / price["qty"] > best["net"] / best["qty"]):
                 best = price
     if best:
-        return dict(info, **best, kind="basket", id=info["event"] + ":NO",
+        return dict(info, **best, kind="basket", basket_type="exclusive", id=info["event"] + ":NO",
+                    yes=None, no=None, yes_size=None, no_size=None, yes_label=None, no_label=None)
+
+
+_STRIKE = re.compile(r"\b(above|below)\s+\$?(-?\d+(?:\.\d+)?)(?![\d.,])", re.IGNORECASE)
+
+
+def _threshold_key(m):
+    """Require the numeric strike and its rule to agree. Never infer from a title."""
+    direction = m.get("strike_type")
+    if direction not in ("greater", "less") or m.get("settlement_bounds_type", "default") != "default":
+        return None
+    field, other, keyword = (("floor_strike", "cap_strike", "above") if direction == "greater" else
+                             ("cap_strike", "floor_strike", "below"))
+    if m.get(other) is not None or m.get(field) is None:
+        return None
+    rule = " ".join(m.get("rules_primary", "").split())
+    matches = list(_STRIKE.finditer(rule))
+    if (len(matches) != 1 or matches[0][1].lower() != keyword
+            or not rule.startswith("If ") or not rule.endswith("market resolves to Yes.")
+            or re.search(r"\b(not|unless|neither|otherwise|except)\b", rule, re.IGNORECASE)):
+        return None
+    match = matches[0]
+    strike = D(str(m[field]))
+    if not strike.is_finite() or D(match[2]) != strike:
+        return None
+    template = rule[:match.start(2)] + "{strike}" + rule[match.end(2):]
+    key = (direction, template, m.get("rules_secondary", ""), m["close_time"],
+           m.get("occurrence_datetime"), m.get("expected_expiration_time"),
+           m.get("settlement_timer_seconds"), json.dumps(m.get("custom_strike"), sort_keys=True))
+    return key, strike
+
+
+def _directional(info, groups, rate, cap, slip):
+    """YES on the easier condition, NO on the harder one. At least one wins."""
+    best = None
+    for key, contracts in groups.items():
+        # A greater-than condition is easier at a lower threshold. A less-than
+        # condition is easier at a higher threshold. Compare only distinct strikes.
+        ordered = sorted(contracts, key=lambda item:item[0], reverse=key[0] == "less")
+        for easy, hard in combinations(ordered, 2):
+            yes, no = easy[1], hard[2]
+            if not yes or not no or easy[0] == hard[0] or yes["id"] == no["id"]:
+                continue
+            # Even before fees, sufficiently expensive pairs cannot improve our best.
+            if best and 1 - yes["price"] - no["price"] < best["net"] / best["qty"] - 1e-10:
+                continue
+            price = _price_set([yes, no], 1, rate, cap, slip)
+            if price and (not best or price["net"] / price["qty"] > best["net"] / best["qty"]):
+                best = dict(price, close=key[3])
+    if best:
+        return dict(info, **best, kind="basket", basket_type="threshold", id=info["event"] + ":PAIR",
                     yes=None, no=None, yes_size=None, no_size=None, yes_label=None, no_label=None)
 
 
@@ -159,6 +214,8 @@ def _kalshi_event(e, at, rate, cap, slip):
     info = dict(venue=KALSHI, series=series, event=event, title=e["title"],
                 category=e.get("category") or "Uncategorized", as_of=at)
     rows, nos, closes = [], [], []
+    directional = e.get("collateral_return_type") == "DIRECNET" and e.get("mutually_exclusive") is False
+    groups = defaultdict(list)
     for m in e["markets"]:
         try:
             if (m["event_ticker"] != event or m["status"] != "active" or m.get("result")
@@ -186,6 +243,8 @@ def _kalshi_event(e, at, rate, cap, slip):
             row = _binary(item, yes, no, rate, cap, slip)
             if row:
                 rows.append(row)
+            if directional and (strike := _threshold_key(m)):
+                groups[strike[0]].append((strike[1], yes, no))
         except BAD_DATA:
             continue
     if nos and e.get("mutually_exclusive") is True and e.get("collateral_return_type") == "MECNET":
@@ -195,6 +254,8 @@ def _kalshi_event(e, at, rate, cap, slip):
         basket = _basket(dict(info, close=min(closes)), selected, rate, cap, slip)
         if basket:
             rows.append(basket)
+    if groups and (pair := _directional(info, groups, rate, cap, slip)):
+        rows.append(pair)
     return rows
 
 

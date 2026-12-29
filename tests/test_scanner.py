@@ -93,6 +93,39 @@ class ScannerTests(unittest.TestCase):
         row = s._basket(dict(event="e"), legs, *K)
         self.assertEqual((row["fees"], row["net"]), (.04, -.04))
 
+    def test_subcent_premium_cannot_create_false_profit(self):
+        legs = [s._leg(label, "NO", label, ".499", 1) for label in "AB"]
+        row = s._basket(dict(event="e"), legs, D(0), D(10), D(0))
+        self.assertEqual((row["rounding"], row["net"], row["cost"]), (.002, 0, 1))
+
+    def test_directional_hedge_buys_easier_yes_and_harder_no(self):
+        for direction, keyword, field, strikes in (
+                ("greater", "above", "floor_strike", [2, 3]),
+                ("less", "below", "cap_strike", [3, 2])):
+            event = dict(example(), mutually_exclusive=False, collateral_return_type="DIRECNET")
+            easy, hard = event["markets"]
+            for m, strike in zip(event["markets"], strikes):
+                m.update(strike_type=direction, **{field:strike},
+                         rules_primary=f"If inflation is {keyword} {strike}.0% in June, then the market resolves to Yes.")
+            easy.update(yes_ask_dollars=".35", yes_bid_dollars=".34", no_ask_dollars=".66")
+            hard.update(yes_ask_dollars=".61", yes_bid_dollars=".60", no_ask_dollars=".40")
+            def pairs():
+                return [r for r in s._kalshi_event(event, AT, *K) if r["kind"] == "basket"]
+            pair, = pairs()
+            self.assertEqual(pair["basket_type"], "threshold")
+            self.assertGreater(pair["net"], 0)
+            self.assertEqual([(x["id"], x["side"]) for x in pair["legs"]],
+                             [(easy["ticker"], "YES"), (hard["ticker"], "NO")])
+            for update in ({"rules_secondary":"Different settlement rules"},
+                           {"close_time":"2026-12-31T00:00:00Z"},
+                           {"custom_strike":{"city":"B"}}, {field:7},
+                           {"rules_primary":hard["rules_primary"].replace("June","July")},
+                           {"rules_primary":hard["rules_primary"].replace(" is ", " is not ")}):
+                event["markets"] = [easy, dict(hard, **update)]
+                self.assertEqual(pairs(), [])
+            event.update(markets=[easy,hard], collateral_return_type="")
+            self.assertEqual(pairs(), [])
+
     def test_poly_long_short_and_quantity(self):
         e, m, book = pm()
         row = s._poly_row(e, m, book, AT, *K[1:])

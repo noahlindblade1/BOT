@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {privateBundle} from './report.mjs'
 const host='127.0.0.1',port=8787
-const assets={'/':'text/html','/index.html':'text/html','/style.css':'text/css','/app.mjs':'text/javascript',
+const assets={'/glass.svg':'image/svg+xml','/sweep.json':'application/json','/audit.json':'application/json','/':'text/html','/index.html':'text/html','/style.css':'text/css','/app.mjs':'text/javascript',
   '/engine.mjs':'text/javascript','/inter.woff2':'font/woff2','/report.json':'application/json'}
 if (process.send) process.once('disconnect', () => process.exit(0))
 createServer((req,res)=>{

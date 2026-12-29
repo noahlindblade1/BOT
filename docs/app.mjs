@@ -2,6 +2,10 @@ import {backtest,dailyRange,research,models,defaults,validate} from './engine.mj
 
 const $=x=>document.querySelector(x), main=$('#main'), dialog=$('#dialog')
 const icons={
+ sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+ moon:'M20 16A9 9 0 0 1 8 4A9 9 0 1 0 20 16z',
+ shield:'M12 3L4 6v6q0 6 8 10 8-4 8-10V6L12 3z M8.5 12l2.5 2.5 4.5-5',
+ play:'M7 4l13 8-13 8z',
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  scan:'M3 12a9 9 0 1 0 9-9 M7 12a5 5 0 1 0 5-5 M12 12l8-8 M12 12h.1',
  flask:'M9 3h6 M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3 M8 14h8',
@@ -32,9 +36,9 @@ const link=(href,label)=>`<a class="link grp" href="#${href}">${label}${icon('ne
 const table=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td class="empty" colspan="${cols.length}">No matching rows</td></tr>`}</tbody></table></div>`
 const head=(h,p,action='')=>`<div class="row tabletop"><div><h2>${h}</h2><div class="descr">${p}</div></div>${action}</div>`
 const heading=(h,sub,actions='')=>`<div class="row title"><div><h1>${h}</h1><div class="subtle">${sub}</div></div><div class="actions">${actions}</div></div>`
-const tabs={overview:['Overview','grid'],models:['Models','flask'],scanner:['Arbitrage','scan'],ledger:['Paper log','log']}
-const colors=['#315ef5','#0caa87','#8a65ea','#f39443','#4c94d9','#cf6796','#56a4ab','#8793b6']
-let report,base,scan,scanRows=[],historyRows,ledger,segment='test',kind='equity',settings={...defaults},page=0,mode='all',search='',rowsPage=0,toastTimer,tab,curveObserver
+const tabs={overview:['Overview','grid'],models:['Models','flask'],audit:['Audit','shield'],scanner:['Arbitrage','scan'],ledger:['Paper log','log']}
+const colors=['#69afff','#40d8be','#ab9aff','#f8ac77','#4bd2f5','#f682ba','#88d4c6','#a6b8e7']
+let auditData,sweepData,report,base,scan,scanRows=[],historyRows,ledger,segment='test',kind='equity',settings={...defaults},page=0,mode='all',search='',rowsPage=0,toastTimer,tab,curveObserver
 const isLocal=location.origin==='http://127.0.0.1:8787'
 let extra,comparisons
 const dataView=()=>segment==='extra'?extra:report[segment]
@@ -71,22 +75,22 @@ function plot(){
   const pad=(hi-lo)*.1
   lo-=pad;if(!dd)hi+=pad
   const x=t=>L+(W-L-R)*(t-from)/Math.max(end-from,1), y=v=>T+(hi-v)*(H-T-B)/(hi-lo)
-  const X=r=>x(Date.parse(r.time)),Y=r=>y(val(r)),color=dd?'#e07a32':'#315ef5'
+  const X=r=>x(Date.parse(r.time)),Y=r=>y(val(r)),color=dd?'var(--amber)':'var(--aqua)'
   const points=rows.map(r=>`${X(r)},${Y(r)}`).join(' ')
   let axes=''
   for(let j=0;j<=4;j++) {
     const v=lo+(hi-lo)*j/4
-    axes+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e7ebf4" stroke-dasharray="4 4"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end">${dd?pct(v):Math.abs(v)>9999?'$'+amount(v/1000,1)+'k':'$'+amount(v,hi-lo<6?2:0)}</text>`
+    axes+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end">${dd?pct(v):Math.abs(v)>9999?'$'+amount(v/1000,1)+'k':'$'+amount(v,hi-lo<6?2:0)}</text>`
   }
   for(let j=0;j<count;j++){
     const t=from+(end-from)*j/(count-1)
     axes+=`<text x="${x(t)+(j===count-1?8:0)}" y="${H-4}" text-anchor="${j===0?'start':j===count-1?'end':'middle'}">${dt(t)}</text>`
   }
   const last=rows.at(-1)
-  box.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${dd?'Drawdown':'Simulated equity'} over time"><defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".19"/><stop offset="1" stop-color="${color}" stop-opacity=".015"/></linearGradient></defs>
+  box.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${dd?'Drawdown':'Simulated equity'} over time"><defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".30"/><stop offset="1" stop-color="${color}" stop-opacity=".015"/></linearGradient></defs>
   ${axes}<polygon points="${L},${H-B} ${points} ${X(last)},${H-B}" fill="url(#wash)"/>
-  <line x1="${L}" x2="${W-R}" y1="${Y(rows[0])}" y2="${Y(rows[0])}" stroke="#9babc3" stroke-width="1.3" stroke-dasharray="5 5"/>
-  <polyline points="${points}" stroke="${color}" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <line x1="${L}" x2="${W-R}" y1="${Y(rows[0])}" y2="${Y(rows[0])}" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="5 5"/>
+  <polyline class="priceLine" points="${points}" stroke="${color}" fill="none" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/>
   <circle cx="${X(last)}" cy="${Y(last)}" r="8" fill="${color}" opacity=".15"/><circle cx="${X(last)}" cy="${Y(last)}" r="4.6" fill="${color}" stroke="white" stroke-width="1.8"/>
   <g id="cursor" visibility="hidden"><path d="M0 ${T} V${H-B}" stroke="#a2b0c8" stroke-dasharray="3 3"/><circle r="5" fill="${color}" stroke="white" stroke-width="2"/></g></svg><div id="tip"></div>`
   box.onpointermove=e=>{
@@ -106,23 +110,26 @@ function overview(){
   const most=Math.max(...cats.map(c=>c.markets),1)
   const ret=(s.returnPct>0?'+':'')+pct(s.returnPct,2)
   const headingText=`${icon('dates')}<span>${dt(s.from)} – ${dt(s.until,true)}</span><b class="sep"></b><span>${cnt(s.events)} events</span><b class="sep"></b><span>Kalshi · ${full?'Exploratory replay':tested()?'Held-out test':'Validation'}</span>`
-  return heading('Backtest overview',headingText,buttonExport()+(full?btn('test','Original test','grid','main'):btn('settings','Strategy settings','sliders','main')))+
-  (extra?`<div class="row compareBar">${segmentSwitch()}<div class="mini">${full?'Favorite tilt was identified after reviewing returns. The original test remains separate.':'The full replay is a separate, retrospective test of the favorite strategy.'}</div></div>`:'')+
-  `<div class="grid metrics">
-  ${metric('Ending bankroll',money(s.equity),`${money(rule.bankroll)} starting balance`,'wallet',0,curve.map(c=>c.equity))}
-  ${metric('Net profit',cash(s.pnl),`<span class="${tone(s.pnl)}">${ret}</span> return`,'trend',1,curve.map((c,i)=>c.equity-(curve[i-1]?.equity??rule.bankroll)),tone(s.pnl))}
-  ${metric('Win rate',pct(s.winRate),`${s.wins} wins / ${s.count} trades`,'target',2,curve.map(c=>c.count?c.wins/c.count:0))}
+  return heading('Backtest overview',headingText,buttonExport()+btn('settings','Strategy settings','sliders','main'))+
+  (extra?`<div class="row compareBar">${segmentSwitch()}<div class="mini">${full?'Exploratory rule selected after reviewing returns.':'The full replay is a separate, retrospective test of the favorite strategy.'}</div></div>`:'')+
+  `  <div class="grid split">
+  <section class="box pad chartPanel">
+  <div class="row"><div class="cap">Ending bankroll</div><div class="switch">${['equity','drawdown'].map(k=>btn(k,k==='equity'?'Equity':'Drawdown','',kind===k?'on':'')).join('')}</div></div>
+  <div class="balance"><span class="figure">${money(s.equity)}</span><span class="delta ${tone(s.pnl)}">${cash(s.pnl)} &nbsp; (${ret})</span></div>
+  <div class="legend"><span class="key"><i style="background:${kind==='equity'?'var(--aqua)':'var(--amber)'}"></i>${kind==='equity'?'Paper bankroll':'Drawdown'}</span><span class="key"><b></b>${kind==='equity'?money(rule.bankroll)+' start':'Peak'}</span></div>
+  <div class="chart"></div>
+  <div class="inlineMetrics">${metric('Win rate',pct(s.winRate),s.wins+' wins','target',1,curve.slice(1).map(c=>c.count?c.wins/c.count:0))}
   ${metric('Max drawdown',pct(s.maxDrawdown,2),'Peak to trough','lower',3,curve.map(c=>-c.drawdown))}
-  </div>
-  <div class="grid split"><section class="box pad chartPanel">
-  <div class="row"><h2>Performance</h2><div class="switch">${['equity','drawdown'].map(k=>btn(k,k==='equity'?'Equity':'Drawdown','',kind===k?'on':'')).join('')}</div></div>
-  <div class="legend"><span class="key"><i style="background:${kind==='equity'?colors[0]:colors[3]}"></i>${kind==='equity'?'Paper bankroll':'Drawdown'}</span><span class="key"><b></b>${kind==='equity'?'Starting balance':'Peak'}</span></div><div class="chart"></div></section>
+  ${metric('Settled trades',cnt(s.count),money(s.cost)+' staked','layers',2,curve.map(c=>c.count))}</div></section>
+  <div class="sideStack">
   <section class="box pad strategyBox"><div class="row"><h2>Strategy</h2>${full||settings.model!=='auto'?tag('Exploratory','soft'):report.passed?tag('Paper eligible','posTag'):tag('On hold','warn')}</div>
   <div class="strategy">${sym('layers')}<div><h3>${models[rule.model]}</h3><p>${full?'Retrospective comparison':settings.model==='auto'?`Selected from ${report.grid.length} trials`:'Manual model selection'}</p></div></div>
   ${line('Kelly fraction',amount(rule.kelly,2)+'×')}${line('Min. edge after costs',cent(rule.minEdge))}${line('Per-trade cap',money(rule.cap))}${line('Slippage per contract',cent(rule.slip))}${line('Total fees',money(s.fees))}
   <div class="rule"></div><div class="row">${link('models','Compare models')}${btn('help','Method','help','link')}</div>
-  </section></div>
-  ${full&&extra.range?`<section class="box pad gap copy"><div class="row"><h2>How reliable was the gain?</h2>${tag('Exploratory','warn')}</div><p class="descr">Resampling ${extra.range.days} settlement days 5,000 times gave a middle 95% P&amp;L range of <strong>${cash(extra.range.low)} to ${cash(extra.range.high)}</strong>. This range includes a loss. It assumes independent days and does not account for model selection. In the original final period, adding 1¢ of slippage changed the result from ${cash(extra.originalWindow.pnl)} to ${cash(extra.originalStress.pnl)}.</p></section>`:''}
+  </section>
+  <a href="#audit" class="box auditLink"><div class="row"><h3>Research audit</h3>${icon('next')}</div><div class="bigcount">${sweepData?cnt(sweepData.runs):cnt(report.overall.events)}</div><div class="mini">${sweepData?'Portfolio backtests':'Historical events'} · ${auditData?'Monte Carlo results':'View checks'}</div></a>
+  </div></div>
+  ${full&&extra.range?`<section class="box pad gap copy"><div class="row"><h2>How reliable was the gain?</h2>${tag('Exploratory','warn')}</div><p class="descr">Resampling ${extra.range.days} settlement days 5,000 times gave a middle 95% P&amp;L range of <strong>${cash(extra.range.low)} to ${cash(extra.range.high)}</strong>. ${extra.range.low<0?'This range includes a loss. ':''}It assumes independent days and does not account for model selection. In the original final period, adding 1¢ of slippage changed the result from ${cash(extra.originalWindow.pnl)} to ${cash(extra.originalStress.pnl)}.</p></section>`:''}
   <section class="box gap">${head('Performance by category',`${cnt(s.markets)} scored contracts · ${cats.filter(c=>c.markets).length} categories in this period`,extra?link('models','View analysis'):segmentSwitch())}
   ${table(['Category','Contracts','Trades','Win rate','Staked','Net profit','ROI'],cats.map((c,i)=>`<tr><td><div class="grp"><span class="dot" style="color:${colors[i%colors.length]}"></span>${esc(c.category)}</div></td><td><div class="barGroup"><div class="bar"><i style="width:${100*c.markets/most}%;background:${colors[i%colors.length]}"></i></div>${cnt(c.markets)}</div></td><td>${c.count}</td><td>${pct(c.count?c.wins/c.count:null)}</td><td>${money(c.cost)}</td><td class="${tone(c.pnl)}">${cash(c.pnl)}</td><td class="${tone(c.pnl)}">${pct(c.cost?c.pnl/c.cost:null)}</td></tr>`))}
   <div class="explain">ROI uses total dollars staked. Return uses starting bankroll. ${full?'This is a retrospective check. The rule was chosen after inspecting the data.':tested()?'The test period was excluded from model selection.':`${s.unsettled} open trades excluded from validation P&L.`} All dates are UTC.</div></section>
@@ -166,7 +173,7 @@ function scannerPage(){
   const a=report.arbitrage
   const cs=scan?.categories||[],count=k=>cs.reduce((n,c)=>n+c[k],0)
   return heading('Arbitrage scanner',scan?`${icon('dates')} Snapshot from ${dt(scan.as_of,true,true)} UTC · ${isLocal?'Local feed':'Saved scan'}`:'Load a quote snapshot to inspect current opportunities',fileBtn()+btn('calc','Check a pair','sliders','main'))+
-    `<div class="grid metrics">${metric('Kalshi',cnt(count('kalshi')),'Two-sided books','layers',0)}${metric('Polymarket US',cnt(count('poly')),'Two-sided books','layers',1)}${metric('Outcome baskets',cnt(count('baskets')),'Mutually exclusive sets','grid',2)}${metric('Positive after costs',cnt(count('positive')),'Conditional on fills','scan',3)}</div>
+    `<div class="grid metrics">${metric('Kalshi',cnt(count('kalshi')),'Two-sided books','layers',0)}${metric('Polymarket US',cnt(count('poly')),'Two-sided books','layers',1)}${metric('Outcome baskets',cnt(count('baskets')),'Exclusive or threshold sets','grid',2)}${metric('Positive after costs',cnt(count('positive')),'Conditional on fills','scan',3)}</div>
     <div class="grid infoGrid"><section class="box pad copy"><h2>Historical arbitrage check</h2>
     ${line('Binary books',cnt(a.binary))}${line('Exclusive events with multiple NOs',cnt(a.baskets))}${line('Positive modeled baskets',cnt(a.positive))}
     <p>Hourly closes cannot verify simultaneous depth. No arbitrage gains enter the equity curve.</p></section>
@@ -196,14 +203,15 @@ function fillTrades(){
 function logPage(){
   const p=ledger
   return heading('Paper trading log',p?`Last update ${dt(p.as_of,true,true)} UTC · ${p.positions.length} positions`:'Local journal · No exchange account connected',fileBtn()+(p?buttonExport():''))+
-  (p?`<div class="grid metrics">${metric('Bankroll',money(p.bankroll),'Including open cost','wallet',0)}${metric('Realized P&L',cash(p.realized),'Settled trades','trend',1)}${metric('Open exposure',money(p.exposure),'Capital committed','layers',2)}${metric('Cash',money(p.cash),'Available to allocate','wallet',3)}</div>${tradeTable(p.positions,'Paper positions')}`:`<section class="box pad gap copy"><h2>Run the paper bot on your computer</h2><h3>1 &nbsp; Get the project</h3><p>Download the <a href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">source ZIP</a>, extract it and install Node.js 22+ and Python 3.10+.</p><h3>2 &nbsp; Start the local dashboard</h3><p>Run <code>Start-Paper-Bot.cmd</code> on Windows or <code>sh start-paper-bot.sh</code> on macOS or Linux. The first run fetches market history. The scanner waits three minutes between passes. To simulate the exploratory favorite rule explicitly, run <code>Start-Favorite-Paper.cmd</code> or <code>node scripts/start.mjs --favorite</code>.</p><h3>3 &nbsp; Check the journal</h3><p>Open the local dashboard, or load <code>private/ledger.json</code> here. No exchange keys or funds are required. GitHub Pages itself does not run the bot.</p></section>`)+
+  (p?`<div class="grid metrics">${metric('Bankroll',money(p.bankroll),'Including open cost','wallet',0)}${metric('Realized P&L',cash(p.realized),'Settled trades','trend',1)}${metric('Open exposure',money(p.exposure),'Capital committed','layers',2)}${metric('Cash',money(p.cash),'Available to allocate','wallet',3)}</div>${tradeTable(p.positions,'Paper positions')}`:`<section class="box pad gap copy"><h2>Run the paper bot on your computer</h2><h3>1 &nbsp; Get the project</h3><p>Download the <a href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">source ZIP</a>, extract it and install Node.js 22+ and Python 3.10+.</p><h3>2 &nbsp; Start the local dashboard</h3><p>Run <code>Start-Paper-Bot.cmd</code> on Windows or <code>sh start-paper-bot.sh</code> on macOS or Linux. Run <code>Start-Audited-Paper.cmd</code> or <code>node scripts/start.mjs --audited</code> to simulate the smaller favorite finalist with 4% maximum exposure. The first run fetches market history. The scanner waits three minutes between passes. To simulate the exploratory favorite rule explicitly, run <code>Start-Favorite-Paper.cmd</code> or <code>node scripts/start.mjs --favorite</code>.</p><h3>3 &nbsp; Check the journal</h3><p>Open the local dashboard, or load <code>private/ledger.json</code> here. No exchange keys or funds are required. GitHub Pages itself does not run the bot.</p></section>`)+
   `<div class="note ${report.passed?'':'warn'}">Default model gate for this report is ${report.passed?'passed for paper testing.':'on hold. Automatic trading stays in cash when the historical checks fail.'} ${link('models','View checks')}</div>`
 }
 function render(){
   tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'overview'
   $('nav').innerHTML=Object.entries(tabs).map(([k,[name,i]])=>`<a href="#${k}" ${tab===k?'class="active" aria-current="page"':''}>${icon(i)}${name}</a>`).join('')
   curveObserver?.disconnect()
-  main.innerHTML=({overview,models:modelsPage,scanner:scannerPage,ledger:logPage})[tab]()
+  main.innerHTML=({overview,models:modelsPage,audit:auditPage,scanner:scannerPage,ledger:logPage})[tab]()
+  polish()
   if($('.chart')){
     curveObserver=new ResizeObserver(plot);curveObserver.observe($('.chart'));plot()
   }
@@ -220,10 +228,10 @@ function help(){
   <h3>Data sources</h3><p><a target="_blank" rel="noreferrer" href="https://github.com/noahlindblade1/BOT/tree/main/data">Sampling and API references ↗</a></p>`)
 }
 function options(){
-  const s=settings,opts=(k,v,label,low,high,step)=>`<label>${label}<input name="${k}" type="number" required min="${low}" max="${high}" step="${step}" value="${+v.toFixed(4)}"></label>`
+  const s=segment==='extra'?extra.s:settings,opts=(k,v,label,low,high,step)=>`<label>${label}<input name="${k}" type="number" required min="${low}" max="${high}" step="${step}" value="${+v.toFixed(4)}"></label>`
   const risk=[.1,.25,.5,1]
   modal('Strategy settings',`<form id="params">
-  <p class="descr">${historyRows?'Replay the loaded history. Changes apply only to the dashboard.':'Compare precomputed sizing scenarios using the selected rule. Load historical data for custom parameters.'}</p>
+  <p class="descr">${historyRows?'Replay the loaded history. Changes apply only to the dashboard.':'Sizing scenarios below replay the original validation winner on its held-out period. Load the historical file to adjust all parameters.'}</p>
   <div class="fields">${historyRows?`<label style="grid-column:1/-1">Model<select name="model">${Object.entries(models).map(([k,v])=>`<option value="${k}" ${k===s.model?'selected':''}>${v}</option>`).join('')}</select></label>
   ${opts('bankroll',s.bankroll,'Starting bankroll ($)',1,100000,.01)}${opts('cap',s.cap,'Trade cap ($)',.01,10000,.01)}
   ${opts('kelly',s.kelly*100,'Kelly fraction (%)',0,100,1)}${opts('maxExposure',s.maxExposure*100,'Open risk (%)',0,100,1)}${opts('minEdge',s.minEdge*100,'Minimum edge (¢)',0,50,.1)}${opts('slip',s.slip*100,'Slippage (¢)',0,25,.1)}`:
@@ -326,13 +334,14 @@ $('#help').innerHTML=icon('help');$('#help').onclick=help
 document.addEventListener('click',e=>{
   const k=e.target.closest('[data-action]')?.dataset.action
   if(!k)return
+  if(["trial","saveTrial","exportAudit"].includes(k))return
   if(k==='close')return dialog.close()
   if(k==='load')return $('#load').click()
   if(k==='export')return exportData()
   if(k==='settings')return options()
   if(k==='calc')return calculator()
   if(k==='help')return help()
-  if(k==='save')return download('settings.json',JSON.stringify(settings,null,2),'application/json')
+  if(k==='save')return download('settings.json',JSON.stringify(segment==='extra'?extra.s:settings,null,2),'application/json')
   if(k==='reset'){segment='test';settings={...defaults};report=historyRows?research(historyRows):base.base;dialog.close();page=0}
   if(k==='equity'||k==='drawdown')kind=k
   if(k==='replay'){segment='extra';location.hash='overview';scrollTo(0,0)}
@@ -349,6 +358,16 @@ main.oninput=e=>{if(e.target.id==='find'){page=0;search=e.target.value;fillTrade
 main.onchange=e=>{if(e.target.id==='filter'){rowsPage=0;mode=e.target.value;fillScans()}}
 window.onhashchange=()=>{page=rowsPage=0;search='';mode='all';render();scrollTo(0,0)}
 async function init(){
+  let theme='dark'
+  try{theme=localStorage.getItem('ml-theme')||theme}catch{}
+  setTheme(theme)
+  $('#theme').onclick=()=>{setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');plot()}
+  if(window.privateResearch){auditData=window.privateResearch.audit;sweepData=window.privateResearch.sweep}
+  else {
+    const readReport=async name=>{try{const res=await fetch('./'+name+'.json');return res.ok?await res.json():null}catch{return null}}
+    ;[auditData,sweepData]=await Promise.all(['audit','sweep'].map(readReport))
+  }
+
   if(isLocal){
     loadBundle(await (await fetch('./local.json')).json())
     setInterval(async()=>{
@@ -363,7 +382,214 @@ async function init(){
   else{
     base=await (await fetch('./report.json')).json();report=base.base;scan=base.scan;extra=base.extra;comparisons=base.robustness
   }
+  if(extra)segment='extra'
   render()
 }
 init().catch(e=>{main.innerHTML=`<section class="box empty"><p>Report unavailable. ${esc(e.message)}</p>${fileBtn()}</section>`})
+
+
+// The logo adapts the Rare UI Fluid Orb shader, copyright (c) 2026 Swami Malode.
+// Application credit and license are in the footer and RareUI-LICENSE.txt.
+function startOrb(){
+ const canvas=$('#orb'),gl=canvas.getContext('webgl',{antialias:true,alpha:true})
+ if(!gl)return
+ const program=gl.createProgram()
+ for(const [type,source] of [[gl.VERTEX_SHADER,`
+attribute vec2 a_pos;
+void main() {
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}
+`],[gl.FRAGMENT_SHADER,`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform vec3 u_color;
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.6;
+  for (int i = 0; i < 3; i++) {
+    v += a * noise(p);
+    p *= 2.0;
+    a *= 0.5;
+  }
+  return v;
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+  float t = u_time * 0.22;
+
+  vec2 drift = vec2(
+    sin(t) + 0.6 * sin(t * 1.7 + 1.3),
+    cos(t * 0.8) + 0.6 * cos(t * 1.3 + 2.1)
+  );
+
+  vec2 p = vec2(uv.x * 1.8, uv.y * 1.0) + drift * 0.7;
+
+  vec2 q = vec2(fbm(p + drift), fbm(p + vec2(3.2, 1.5) - drift));
+  float f = fbm(p + 1.2 * q);
+
+  float g = clamp(1.0 - uv.y, 0.0, 1.0);
+  float anchor = smoothstep(0.0, 0.3, uv.y);
+  float shade = clamp(g + (f - 0.5) * 0.8 * anchor, 0.0, 1.0);
+
+  vec3 white = vec3(0.99, 1.0, 1.0);
+  vec3 light = mix(white, u_color, 0.5);
+  vec3 dark = u_color;
+
+  vec3 col = white;
+  col = mix(col, light, smoothstep(0.28, 0.52, shade));
+  col = mix(col, dark, smoothstep(0.58, 0.88, shade));
+
+  float edge = 1.0 - smoothstep(0.49, 0.5, distance(uv, vec2(0.5)));
+
+  float radius = distance(uv,vec2(.5)) * 2.;
+  col += vec3(.15,.3,.26) * pow(radius, 5.);
+  col = mix(col,vec3(.17,.95,.95),.3*(1.-smoothstep(.38,.56,shade)));
+  col = mix(col,vec3(.56,.22,.97),smoothstep(.69,1.,shade)*.55);
+  gl_FragColor = vec4(col * edge, edge);
+}
+`]]){
+   const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader)
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))return
+   gl.attachShader(program,shader)
+ }
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return
+ gl.useProgram(program)
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b)
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+ const pos=gl.getAttribLocation(program,'a_pos')
+ gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
+ gl.uniform3f(gl.getUniformLocation(program,'u_color'),.04,.28,1)
+ gl.uniform2f(gl.getUniformLocation(program,'u_resolution'),canvas.width,canvas.height)
+ const time=gl.getUniformLocation(program,'u_time')
+ let last=-100
+ function draw(t){
+   if(t-last>42){gl.uniform1f(time,t/1000+10);gl.drawArrays(gl.TRIANGLES,0,3);last=t}
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw)
+ }
+ draw(0)
+}
+startOrb()
+
+
+function setTheme(theme){
+  document.documentElement.dataset.theme=theme==='light'?'light':'dark'
+  $('#theme').innerHTML=icon(theme==='light'?'moon':'sun')
+  try{localStorage.setItem('ml-theme',theme)}catch{}
+}
+function navMove(el){
+  const slider=$('nav .slider')
+  if(el&&slider){
+    slider.style.width=el.offsetWidth+'px'
+    slider.style.transform=`translateX(${el.offsetLeft}px)`
+  }
+}
+function polish(){
+  const nav=$('nav')
+  const slider=document.createElement('span');slider.className='slider';slider.ariaHidden='true'
+  nav.append(slider)
+  const active=nav.querySelector('a.active')
+  navMove(active)
+  document.fonts.ready.then(()=>navMove($('nav a.active')))
+  nav.querySelectorAll('a').forEach(a=>{a.onpointerenter=()=>navMove(a);a.onfocus=()=>navMove(a)})
+  nav.onpointerleave=nav.onfocusout=()=>navMove(active)
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  main.querySelectorAll('.chartPanel,.strategyBox,.auditLink,.metrics>.box,.infoGrid>.box').forEach((el,i)=>{
+    el.animate([{opacity:.4,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:290,delay:Math.min(i*35,150),fill:'backwards',easing:'cubic-bezier(.2,.7,.3,1)'})
+  })
+  main.querySelectorAll('.figure,.bigcount').forEach(el=>{
+    const txt=el.textContent;el.setAttribute('aria-label',txt)
+    el.innerHTML=Array.from(txt).map(d=>`<span aria-hidden="true" style="display:inline-block">${esc(d)}</span>`).join('')
+    Array.from(el.children).forEach((digit,i)=>{
+      if(/\d/.test(digit.textContent))digit.animate([{transform:'translateY(.18em)',opacity:0},{transform:'none',opacity:1}],{duration:280,delay:i*26,fill:'backwards',easing:'ease-out'})
+    })
+  })
+}
+window.addEventListener('resize',()=>navMove($('nav a.active')))
+let auditFocus='favoriteMatched'
+function auditPage(){
+  const a=auditData,g=sweepData
+  if(!a||!g)return heading('Research audit','Reference reports are unavailable.')+`<div class="box pad copy"><p>Regenerate the reference reports with the audit and parameter search scripts in the repository.</p></div>`
+  const i=a.integrity,m=a.monteCarlo,h=a.historical[auditFocus],r=m[auditFocus]
+  
+  const choices={favoriteMatched:'Favorite · 14 days',original:'Original · 14 days',favorite:'Favorite · 46 days'}
+  const selector=`<select aria-label="Risk sample" id="risk">${Object.entries(choices).map(([k,n])=>`<option value="${k}" ${k===auditFocus?'selected':''}>${n}</option>`).join('')}</select>`
+  const trialRows=g.finalists.map(x=>{
+    const c=x.settings
+    return `<tr><td><div class="grp">${models[c.model]}${x.index===g.selected.index?tag('Selected','soft'):''}</div><small>${pct(c.kelly,1)} Kelly · ${money(c.cap)} cap · ${cent(c.maxSpread)} spread</small></td><td>${cash(x.validation.pnl)}</td><td>${money(x.validation.exposure)}</td><td>${x.test.count}</td><td class="${tone(x.test.pnl)}">${cash(x.test.pnl)}</td><td class="${tone(x.stress.pnl)}">${cash(x.stress.pnl)}</td><td class="${tone(x.prior.pnl)}">${cash(x.prior.pnl)}</td><td>${x.adjustedP.toFixed(3)}</td></tr>`
+  })
+  const riskLine=(name,value,cls)=>line(name,cash(value),cls||tone(value))
+  return heading('Research audit','Fixed historical samples · Read-only reference results',btn('exportAudit','Export audit','down')+btn('trial','Inspect finalist','sliders','main'))+
+  `<div class="grid metrics">
+    ${metric('Configurations',cnt(g.runs),'Validation replays','layers',0)}
+    ${metric('Fill paths',cnt(g.distinctPaths),'Estimated distinct outcomes','trend',1)}
+    ${metric('Monte Carlo',cnt(m.paths),'Block-resampled paths','flask',2)}
+    ${metric('Selected test P&L',cash(g.selected.test.pnl),`${g.selected.test.count} later trades`,'lower',3,[],tone(g.selected.test.pnl))}
+  </div>
+  <section class="box gap">${head('One finalist per model','Candidates ranked on validation alone. The highest score selected the contrarian strategy.',tag(g.passed?'Passed':'Failed checks',g.passed?'posTag':'warn'))}
+    ${table(['Rule','Validation','Open cost','Test trades','Test P&L','2¢ slippage','Prior P&L','Adj. p'],trialRows)}
+    <div class="explain">Replays share the same history. Of ${cnt(g.runs)} configurations, ${cnt(g.eligible)} settled at least 20 trades on five or more dates. ${cnt(g.netPositive)} stayed positive after subtracting outstanding costs in validation. The adjusted p-value corrects for searching many settings. The test window had already been seen during earlier research.</div>
+  </section>
+  <div class="grid infoGrid"><section class="box pad copy">
+    <div class="row riskHeading"><h2>Loss frequency</h2>${selector}</div>
+    <div class="riskStats"><div class="ring" style="--loss:${r.lossRate*360}deg"><span>${pct(r.lossRate)}</span></div><div><h3>${cnt(m.drawsPerWindow)} paths</h3><p>${h.days} calendar days per path<br>${m.blockDays}-day blocks sampled together</p></div></div>
+    ${line('Middle 90% of simulated P&L',`${cash(r.p05)} to ${cash(r.p95)}`)}
+    ${riskLine('Median simulated P&L',r.p50)}
+    ${riskLine('Average of worst 5%',r.tailMean05)}
+    ${line('95th percentile daily drawdown',pct(r.drawdown95))}
+    <div class="rule"></div><p>Simulations reuse observed settlement days. They preserve short runs of wins and losses. The real future loss probability remains unknown.</p>
+  </section><section class="box pad copy">
+    <h2>Fragility checks</h2><p class="descr">${choices[auditFocus]} · ${cnt(h.count)} settled trades</p>
+    ${riskLine('Observed net profit',h.pnl)}
+    ${riskLine('Remove best day',h.withoutBestDay)}
+    ${riskLine('Remove '+esc(h.topCategory),h.withoutTopCategory)}
+    ${riskLine('Charge 1¢ more on each filled share',h.pnlExtraCent)}
+    ${line('Resampled loss rate with extra cost',pct(r.extraCent.lossRate))}
+    ${line('Brier score / market',`${h.brier.toFixed(4)} / ${h.marketBrier.toFixed(4)}`)}
+    <div class="note">This cost check keeps every fill fixed. The finalist table reruns the strategy at a higher price, so quantities and trade selection can change.</div>
+  </section></div>
+  <section class="box pad copy gap"><div class="row"><h2>Independent reconciliation</h2>${tag(`${cnt(i.reconciledTrades)} positions checked`,'posTag')}</div>
+  <div class="grid infoGrid" style="margin:12px 0 0"><div>${line('Quoted contracts',cnt(i.main.contracts+i.prior.contracts))}${line('Distinct events',cnt(i.main.events+i.prior.events))}${line('Repeated tickers / overlapping events',`${i.duplicateTickers} / ${i.overlappingEvents}`)}</div><div>
+  ${line('Invalid timestamps / crossed quotes',`${i.timestampViolations} / ${i.crossedBooks}`)}${line('Late settlements used for selection',i.validationLateSettlementsUsed)}${line('Different choices with equal payoffs',i.equivalentSelections)}</div></div>
+  <div class="rule"></div><p>Separate Python and JavaScript replays agree on the ledger totals. Very close expected values can change the selected ticker. The archive excludes unresolved markets and does not establish fill depth. No model passed the evidence threshold for automatic trading.</p>
+  </section>`
+}
+function inspectFinalist(){
+  const f=sweepData.finalists.find(x=>x.settings.model==='favorite'),s=f.settings
+  modal('Favorite tilt finalist',`<p class="descr">The favorite model’s highest-ranked validation rule had positive later and prior results. It had ${f.validation.unsettled} unresolved positions at selection. The original search winner was contrarian.</p><div class="rule"></div>
+    ${line('Kelly multiplier',amount(s.kelly)+'×')}${line('Maximum stake',money(s.cap))}${line('Total open risk',pct(s.maxExposure))}${line('Maximum spread',cent(s.maxSpread))}${line('Midpoint range',`${pct(s.minTail)} – ${pct(1-s.minTail)}`)}${line('Test return',pct(f.test.pnl/s.bankroll,2))}
+    <div class="note warn">The adjusted p-value is ${f.adjustedP.toFixed(3)}. This is an exploratory paper configuration. The backtest does not establish a repeatable edge.</div>
+    ${btn('saveTrial','Save paper settings','down','main')}`)
+}
+main.addEventListener('change',e=>{
+  if(e.target.id==='risk'){auditFocus=e.target.value;const y=scrollY;render();scrollTo(0,y);$('#risk').focus({preventScroll:true})}
+})
+document.addEventListener('click',e=>{
+  const k=e.target.closest('[data-action]')?.dataset.action
+  if(k==='trial')inspectFinalist()
+  if(k==='saveTrial')download('audited-paper.json',JSON.stringify(sweepData.finalists.find(x=>x.settings.model==='favorite').settings,null,2),'application/json')
+  if(k==='exportAudit')download('market-lab-audit.json',JSON.stringify({sweep:sweepData,audit:auditData},null,2),'application/json')
+})
 

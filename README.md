@@ -1,0 +1,85 @@
+# Market Lab
+
+[Open the dashboard](https://noahlindblade1.github.io/BOT/) · [Data and sampling](data/README.md) · [Parameter search](scripts/sweep.md) · [Independent audit](scripts/audit.md)
+
+Market Lab is a paper prediction-market bot. It scans public Kalshi and Polymarket US listings, checks conditional arbitrage, simulates directional Kalshi trades, and keeps a local journal. It uses no keys, connects to no brokerage account and cannot place real orders.
+
+## Read the results
+
+The dashboard separates the retrospective favorite replay, original validation and test, and a later search across millions of settings. The historical data covers 6,756 quoted contracts from 1,135 distinct Kalshi events in nine non-sports categories from November 14 through December 29, 2026 UTC. Of these, 5,931 contracts were quoted at the first eligible observation for their event. The source is a selected sample of settled contracts with two-sided quotes. There is no historical Polymarket US performance claim.
+
+| Experiment | Trades | Net P&L | Interpretation |
+| --- | ---: | ---: | --- |
+| Original contrarian rule, final period | 115 | −$96.92 | Chosen using earlier results |
+| Favorite tilt, full period | 253 | +$80.07 | Examined after seeing results. Weather contributed $60.91 |
+| Same favorite tilt, final period | 71 | +$6.64 | An extra 1¢ on the same fills lowers P&L to −$0.19 |
+| Top validation score from the expanded search, final period | 51 | −$48.34 | Automatic checks failed |
+| Small-stake favorite finalist, final period | 36 | +$5.99 | Replaying at 2¢ slippage gives +$0.73 |
+
+The full-period favorite gained 16.01% on a $500 starting bankroll and returned 3.62% of total dollars staked. Its maximum drawdown based on settled equity was 5.62%. The same 14-date comparison is much weaker. No rule established a repeatable advantage after accounting for selection and costs. The default auto strategy stays in cash on this dataset.
+
+The expanded search evaluated 2,654,208 configurations. Repeated decisions produced approximately 245,838 distinct fill sequences. The 2,000,000 simulated risk paths reuse observed blocks of settlement days. Read the Audit tab for losses, concentration and sample size. These are research diagnostics. They cannot demonstrate flawless performance or guaranteed arbitrage.
+
+## Use the dashboard
+
+GitHub Pages serves the saved aggregate results. The dashboard can open locally generated history, scan and ledger JSON files in browser memory. CSV exports include individual trades only when individual data is available. Load only files you trust. The static site does not run a trading process. The Audit tab always refers to the fixed research run.
+
+To run locally, install [Node.js 22 or newer](https://nodejs.org/) and [Python 3.10 or newer](https://www.python.org/downloads/). The normal bot and server use only standard libraries. Extract the project ZIP fully before launching.
+
+| Mode | Windows | macOS or Linux |
+| --- | --- | --- |
+| Automatic checks | `Start-Paper-Bot.cmd` | `sh start-paper-bot.sh` |
+| Smaller favorite finalist | `Start-Audited-Paper.cmd` | `node scripts/start.mjs --audited` |
+| Full-period favorite settings | `Start-Favorite-Paper.cmd` | `node scripts/start.mjs --favorite` |
+
+The launchers download the main historical cohort if needed. Initial collection may take several minutes or much longer when data has moved to the archive. Open [the local dashboard](http://127.0.0.1:8787/) if it does not open automatically. The scanner waits 180 seconds **after** each cycle. Keep the terminal open. Press Ctrl+C to stop. Windows launchers require a local Windows installation and were not exercised on Windows.
+
+A model override explicitly enables paper entries without the auto qualification checks. The smaller favorite configuration uses 15% Kelly, a $5 trade cap, 4% maximum exposure, 3¢ maximum spread and 3.5%–96.5% midpoint eligibility. Its minimum edge is zero, but expected profit must remain strictly positive. The other favorite configuration uses quarter Kelly with a $10 cap and 20% total exposure. Both are experiments.
+
+One journal per project folder is stored in `private/ledger.json`. Use separate extracted folders for independent paper runs. Existing positions stay in the same ledger when switching modes. Seen events are not reconsidered. The standard launcher honors a deliberate override in `private/settings.json`. Settings exported by the UI have no effect until supplied to the bot. No launchers should run concurrently in one folder.
+
+### Commands
+
+From the repository root, use `python` in place of `python3` if needed.
+
+```sh
+python3 scripts/history.py
+python3 scripts/history.py --prior
+python3 scanner.py
+node scripts/report.mjs
+node scripts/offline.mjs
+node scripts/start.mjs --audited
+```
+
+The optional prior file enables the complete retrospective replay. The standalone report in `dist/Market-Lab.html` embeds historical quotes and a scanner snapshot, excluding the private journal. Keep it local. The scripts regenerate frozen cohorts. They do not advance their dates or provide a new independent test. If importing a different history, any published audit numbers remain tied to the original source data.
+
+- `node bot.mjs` performs one cycle. Add `--loop` for continuous operation or `--settings audited-paper.json` for an explicit research configuration.
+- `python3 scanner.py --full --out data/full.json` removes category sampling caps and follows eligible listing pages. The crawl may take hours, omit inaccessible books, or include quotes too old for simulated entries. Only the sampled mode has been verified against public endpoints end to end.
+- `node scripts/serve.mjs` opens the read-only local server without a bot loop. It listens only on 127.0.0.1. Missing scan or ledger files are allowed.
+- `node scripts/sweep-view.mjs --verify` reconciles the compressed search archive if present. The [search notes](scripts/sweep.md) explain how to reproduce it with a C++17 compiler.
+
+### Pricing and risk
+
+Each contract normally pays $1 or $0. Using the forecast probability p and all-in cost per unit c, full Kelly is max(0, (p − c)/(1 − c)). Fractional Kelly scales the stake. The engine recomputes rounded fees at whole-contract sizes and limits deployment by cash, per-trade cost and open exposure. A 10,000-share ceiling protects interactive replay. Sizing cannot repair an inaccurate probability model.
+
+The historical engine uses first eligible hourly closing quotes within 48 hours after opening, one position per event, $0.01 adverse movement per share and a 0.07 quadratic taker coefficient rounded upward to whole cents. Actual fee changes, available liquidity, missed fills and taxes are not reconstructed. Open positions are carried at cost and reserved until settlement. Similar events may share risk.
+
+The live paper runner checks first-seen quotes after the first hour boundary. It verifies size and price again before reserving capital, deduplicates positions and retrieves final exchange settlements. Polling and live fills can differ from candle replays. Kalshi is the directional venue. The scanner screens both venues, rejects crossed books and checks eligible same-event NO baskets and matched numeric threshold pairs on Kalshi. Prices, rules, depth and settlement must hold on all legs. None of the scanner's conditional profits are treated as realized income. No automatic cross-venue matching is attempted.
+
+### Verification
+
+The optional independent Python audit requires NumPy. The search requires a C++17 compiler. For full reproduction, build both histories and run the report commands before the following steps.
+
+```sh
+python3 -m pip install numpy
+node scripts/sweep.mjs
+python3 scripts/audit.py
+node --test tests/*.mjs
+python3 -m unittest discover -s tests -p '*test*.py'
+node scripts/sweep-view.mjs --verify
+```
+
+### Credits
+
+The interface adapts [Rare UI's Fluid Orb](https://rareui.com/components/fluidorb) by Swami Malode. See the [Rare UI license](docs/RareUI-LICENSE.txt) and [Inter font license](docs/Inter-LICENSE.txt). The dashboard uses original glass styling and locally bundled assets. All displayed profits are simulated.
+

@@ -1,0 +1,11 @@
+{
+  "bankroll": 500,
+  "slip": 0.01,
+  "maxExposure": 0.04,
+  "cap": 5,
+  "kelly": 0.15,
+  "minTail": 0.035,
+  "maxSpread": 0.03,
+  "minEdge": 0,
+  "model": "favorite"
+}

@@ -1,10 +1,10 @@
 // The CLI, browser and tests use this same pure event-time simulation.
 export const defaults = Object.freeze({
-  bankroll:500, cap:10, kelly:0.25, minEdge:0.02, slip:0.01, maxExposure:0.2, model:'auto'
+  bankroll:500, cap:10, kelly:0.25, minEdge:0.02, slip:0.01, maxExposure:0.2, maxSpread:.08, minTail:0, model:'auto'
 })
 export const models={auto:'Auto selection', global:'Market calibration', category:'Category calibration',
   shrink:'Probability shrinkage', favorite:'Favorite tilt', reversion:'Contrarian tilt', market:'Market baseline'}
-const ranges={bankroll:[1,1e7],cap:[0.01,1e6],kelly:[0,1],minEdge:[0,1],slip:[0,0.5],maxExposure:[0,1]}
+const ranges={maxSpread:[0,1],minTail:[0,.5],bankroll:[1,1e7],cap:[0.01,1e6],kelly:[0,1],minEdge:[0,1],slip:[0,0.5],maxExposure:[0,1]}
 export function validate(settings={}) {
   if (!settings || typeof settings!=='object' || Array.isArray(settings)) throw Error('Expected a settings object')
   for (let k of Object.keys(settings)) if (!Object.hasOwn(defaults,k)) throw Error('Unexpected setting '+k)
@@ -122,7 +122,7 @@ function dataset(raw) {
   return {events,advance,st}
 }
 function proposal(r,s,equity,exposure) {
-  if(r.yes+r.no>1.08000001)return null
+  if(r.yes+r.no>1+s.maxSpread+1e-8||Math.min(r.p.market,1-r.p.market)+1e-9<s.minTail)return null
   const p=r.p[s.model]
   const yes=size(p,r.yes,s,equity,exposure,r.yes_size,r.fee_rate)
   const no=size(1-p,r.no,s,equity,exposure,r.no_size,r.fee_rate)
@@ -264,7 +264,7 @@ export function signals(history,snapshot,settings={},bankroll,exposure=0) {
     if(r.venue!=='Kalshi'||r.kind!=='binary'||!r.event||seen.has(r.event)||!r.id||!r.category||
        !book(r.yes,r.no)||!Number.isFinite(r.yes_size)||!Number.isFinite(r.no_size)||
        !Number.isFinite(ms(r.as_of))||Math.abs(stamp-ms(r.as_of))>120000||
-       !(ms(r.open_time)<ms(r.as_of)&&ms(r.as_of)-ms(r.open_time)<=48*3600000&&ms(r.close)>stamp))continue
+       !((Math.floor(ms(r.open_time)/3600000)+1)*3600000<=ms(r.as_of)&&ms(r.as_of)-ms(r.open_time)<=48*3600000&&ms(r.close)>stamp))continue
     const row={...r,id:r.event,ticker:r.id,at:r.as_of,p:st.forecast(r)}
     if(!groups.has(r.event)) groups.set(r.event,{rows:[]})
     groups.get(r.event).rows.push(row)

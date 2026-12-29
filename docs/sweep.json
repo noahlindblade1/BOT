@@ -1,0 +1,429 @@
+{
+  "runs": 2654208,
+  "active": 2654208,
+  "settled": 2654208,
+  "profitable": 1012124,
+  "netPositive": 255231,
+  "eligible": 1734918,
+  "trades": 95534089,
+  "distinctPaths": 245838,
+  "start": "2026-12-07T16:00:00.000Z",
+  "cut": "2026-12-16T05:00:00.000Z",
+  "grid": {
+    "model": [
+      "shrink",
+      "favorite",
+      "reversion"
+    ],
+    "minEdge": [
+      0,
+      0.0025,
+      0.005,
+      0.0075,
+      0.01,
+      0.0125,
+      0.015,
+      0.0175,
+      0.02,
+      0.0225,
+      0.025,
+      0.0275
+    ],
+    "maxSpread": [
+      0.01,
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.06,
+      0.07,
+      0.08
+    ],
+    "minTail": [
+      0,
+      0.015,
+      0.025,
+      0.035,
+      0.05,
+      0.075,
+      0.1,
+      0.125
+    ],
+    "kelly": [
+      0.025,
+      0.05,
+      0.075,
+      0.1,
+      0.125,
+      0.15,
+      0.175,
+      0.2,
+      0.25,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "cap": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10,
+      12,
+      15,
+      20
+    ],
+    "maxExposure": [
+      0.01,
+      0.02,
+      0.03,
+      0.04,
+      0.05,
+      0.075,
+      0.1,
+      0.2
+    ]
+  },
+  "families": [
+    {
+      "model": "shrink",
+      "runs": 884736,
+      "active": 884736,
+      "settled": 884736,
+      "profitable": 183149,
+      "netPositive": 79979,
+      "eligible": 643922,
+      "trades": 34916650,
+      "distinctPaths": 90820,
+      "winner": 841364
+    },
+    {
+      "model": "favorite",
+      "runs": 884736,
+      "active": 884736,
+      "settled": 884736,
+      "profitable": 510685,
+      "netPositive": 2482,
+      "eligible": 443272,
+      "trades": 22442719,
+      "distinctPaths": 75320,
+      "winner": 907139
+    },
+    {
+      "model": "reversion",
+      "runs": 884736,
+      "active": 884736,
+      "settled": 884736,
+      "profitable": 318290,
+      "netPositive": 172770,
+      "eligible": 647724,
+      "trades": 38174720,
+      "distinctPaths": 80275,
+      "winner": 1794643
+    }
+  ],
+  "selected": {
+    "index": 1794643,
+    "settings": {
+      "bankroll": 500,
+      "slip": 0.01,
+      "maxExposure": 0.04,
+      "cap": 3,
+      "kelly": 0.4,
+      "minTail": 0.075,
+      "maxSpread": 0.03,
+      "minEdge": 0,
+      "model": "reversion"
+    },
+    "validation": {
+      "count": 33,
+      "wins": 12,
+      "pnl": 75.56,
+      "equity": 575.56,
+      "unsettled": 9,
+      "exposure": 22.91,
+      "cost": 78.44,
+      "fees": 4.27,
+      "maxOpen": 23.02,
+      "maxDrawdown": 0.022342904389657248,
+      "activeDays": 8
+    },
+    "score": 1.4960323185343414,
+    "rawP": 0.0234375,
+    "adjustedP": 1,
+    "test": {
+      "count": 51,
+      "wins": 5,
+      "pnl": -48.34,
+      "equity": 451.66,
+      "unsettled": 0,
+      "exposure": 0,
+      "cost": 119.34,
+      "fees": 6.86,
+      "maxOpen": 20.79,
+      "maxDrawdown": 0.13345612217489733,
+      "activeDays": 13
+    },
+    "stress": {
+      "count": 48,
+      "wins": 5,
+      "pnl": -52.96,
+      "equity": 447.04,
+      "unsettled": 0,
+      "exposure": 0,
+      "cost": 119.96,
+      "fees": 6.83,
+      "maxOpen": 20.62,
+      "maxDrawdown": 0.13923173197265815,
+      "activeDays": 13
+    },
+    "prior": {
+      "count": 31,
+      "wins": 3,
+      "pnl": -51.68,
+      "equity": 448.32,
+      "unsettled": 0,
+      "exposure": 0,
+      "cost": 83.68,
+      "fees": 4.75,
+      "maxOpen": 20.22,
+      "maxDrawdown": 0.11413215301928548,
+      "activeDays": 8
+    }
+  },
+  "finalists": [
+    {
+      "index": 1794643,
+      "settings": {
+        "bankroll": 500,
+        "slip": 0.01,
+        "maxExposure": 0.04,
+        "cap": 3,
+        "kelly": 0.4,
+        "minTail": 0.075,
+        "maxSpread": 0.03,
+        "minEdge": 0,
+        "model": "reversion"
+      },
+      "validation": {
+        "count": 33,
+        "wins": 12,
+        "pnl": 75.56,
+        "equity": 575.56,
+        "unsettled": 9,
+        "exposure": 22.91,
+        "cost": 78.44,
+        "fees": 4.27,
+        "maxOpen": 23.02,
+        "maxDrawdown": 0.022342904389657248,
+        "activeDays": 8
+      },
+      "score": 1.4960323185343414,
+      "rawP": 0.0234375,
+      "adjustedP": 1,
+      "test": {
+        "count": 51,
+        "wins": 5,
+        "pnl": -48.34,
+        "equity": 451.66,
+        "unsettled": 0,
+        "exposure": 0,
+        "cost": 119.34,
+        "fees": 6.86,
+        "maxOpen": 20.79,
+        "maxDrawdown": 0.13345612217489733,
+        "activeDays": 13
+      },
+      "stress": {
+        "count": 48,
+        "wins": 5,
+        "pnl": -52.96,
+        "equity": 447.04,
+        "unsettled": 0,
+        "exposure": 0,
+        "cost": 119.96,
+        "fees": 6.83,
+        "maxOpen": 20.62,
+        "maxDrawdown": 0.13923173197265815,
+        "activeDays": 13
+      },
+      "prior": {
+        "count": 31,
+        "wins": 3,
+        "pnl": -51.68,
+        "equity": 448.32,
+        "unsettled": 0,
+        "exposure": 0,
+        "cost": 83.68,
+        "fees": 4.75,
+        "maxOpen": 20.22,
+        "maxDrawdown": 0.11413215301928548,
+        "activeDays": 8
+      }
+    },
+    {
+      "index": 841364,
+      "settings": {
+        "bankroll": 500,
+        "slip": 0.01,
+        "maxExposure": 0.05,
+        "cap": 3,
+        "kelly": 0.125,
+        "minTail": 0.025,
+        "maxSpread": 0.04,
+        "minEdge": 0.0275,
+        "model": "shrink"
+      },
+      "validation": {
+        "count": 46,
+        "wins": 6,
+        "pnl": 137.9,
+        "equity": 637.9,
+        "unsettled": 11,
+        "exposure": 31.85,
+        "cost": 120.1,
+        "fees": 7.56,
+        "maxOpen": 32.68,
+        "maxDrawdown": 0.04564772067141598,
+        "activeDays": 8
+      },
+      "score": 1.0369912492877145,
+      "rawP": 0.109375,
+      "adjustedP": 1,
+      "test": {
+        "count": 68,
+        "wins": 3,
+        "pnl": -5.44,
+        "equity": 494.56,
+        "unsettled": 0,
+        "exposure": 0,
+        "cost": 168.44,
+        "fees": 10.57,
+        "maxOpen": 29.35,
+        "maxDrawdown": 0.15839629705261726,
+        "activeDays": 13
+      },
+      "stress": {
+        "count": 62,
+        "wins": 3,
+        "pnl": -29.4,
+        "equity": 470.6,
+        "unsettled": 0,
+        "exposure": 0,
+        "cost": 159.4,
+        "fees": 9.99,
+        "maxOpen": 27.78,
+        "maxDrawdown": 0.15309446254071646,
+        "activeDays": 13
+      },
+      "prior": {
+        "count": 37,
+        "wins": 0,
+        "pnl": -100.73,
+        "equity": 399.27,
+        "unsettled": 0,
+        "exposure": 0,
+        "cost": 100.73,
+        "fees": 6.37,
+        "maxOpen": 24.99,
+        "maxDrawdown": 0.20146000000000008,
+        "activeDays": 8
+      }
+    },
+    {
+      "index": 907139,
+      "settings": {
+        "bankroll": 500,
+        "slip": 0.01,
+        "maxExposure": 0.04,
+        "cap": 5,
+        "kelly": 0.15,
+        "minTail": 0.035,
+        "maxSpread": 0.03,
+        "minEdge": 0,
+        "model": "favorite"
+      },
+      "validation": {
+        "count": 23,
+        "wins": 23,
+        "pnl": 15,
+        "equity": 515,
+        "unsettled": 6,
+        "exposure": 20.57,
+        "cost": 84,
+        "fees": 0.96,
+        "maxOpen": 20.57,
+        "maxDrawdown": 0,
+        "activeDays": 8
+      },
+      "score": -1.2481832979689924,
+      "rawP": 0.00390625,
+      "adjustedP": 1,
+      "test": {
+        "count": 36,
+        "wins": 32,
+        "pnl": 5.99,
+        "equity": 505.99,
+        "unsettled": 0,
+        "exposure": 0,
+        "cost": 124.01,
+        "fees": 1.32,
+        "maxOpen": 19.82,
+        "maxDrawdown": 0.017156911755883963,
+        "activeDays": 13
+      },
+      "stress": {
+        "count": 37,
+        "wins": 32,
+        "pnl": 0.73,
+        "equity": 500.73,
+        "unsettled": 0,
+        "exposure": 0,
+        "cost": 130.27,
+        "fees": 1.53,
+        "maxOpen": 19.94,
+        "maxDrawdown": 0.015859999999999985,
+        "activeDays": 13
+      },
+      "prior": {
+        "count": 23,
+        "wins": 21,
+        "pnl": 4.55,
+        "equity": 504.55,
+        "unsettled": 0,
+        "exposure": 0,
+        "cost": 94.45,
+        "fees": 0.89,
+        "maxOpen": 19.97,
+        "maxDrawdown": 0.01167717678887581,
+        "activeDays": 8
+      }
+    }
+  ],
+  "passed": false,
+  "periods": {
+    "validation": {
+      "events": 295,
+      "markets": 1730,
+      "from": "2026-12-07T16:00:00.000Z",
+      "until": "2026-12-16T05:00:00.000Z"
+    },
+    "test": {
+      "events": 285,
+      "markets": 1393,
+      "from": "2026-12-16T05:00:00.000Z",
+      "until": "2026-12-29T05:02:01.873Z"
+    },
+    "prior": {
+      "events": 186,
+      "markets": 941,
+      "from": "2026-11-14T01:00:00.000Z",
+      "until": "2026-11-23T23:10:29.100Z"
+    }
+  },
+  "method": "Validation-only grid. Rank by profit after reserving unresolved costs and charging 25% of peak drawdown times initial capital, divided by daily variability. Require 20 settlements on five or more UTC days. One candidate per model. Exact one-sided day sign flips use settled P&L and a Bonferroni adjustment across all settings. Short, dependent samples limit inference. Prior results are retrospective. Unique nonempty paths are estimated by fill fingerprints."
+}

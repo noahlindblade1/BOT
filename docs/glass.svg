@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1680 1120" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="base" x2=".95" y2=".76"><stop stop-color="#080f24"/><stop offset=".55" stop-color="#08142b"/><stop offset="1" stop-color="#0a1023"/></linearGradient>
+ <radialGradient id="pool"><stop stop-color="#265de0" stop-opacity=".65"/><stop offset=".55" stop-color="#22469f" stop-opacity=".36"/><stop offset="1" stop-color="#193289" stop-opacity="0"/></radialGradient>
+ <radialGradient id="green"><stop stop-color="#1bd2d4" stop-opacity=".52"/><stop offset=".8" stop-color="#067eab" stop-opacity=".12"/><stop offset="1" stop-color="#026593" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fold" x1="0" x2=".9" y2="1"><stop stop-color="#7673ff" stop-opacity="0"/><stop offset=".22" stop-color="#5b75fb" stop-opacity=".35"/><stop offset=".38" stop-color="#436ce0"/><stop offset=".48" stop-color="#132d76"/><stop offset=".65" stop-color="#3187ea"/><stop offset=".74" stop-color="#72e9fa"/><stop offset=".79" stop-color="#5fb2e3"/><stop offset=".87" stop-color="#2451ad"/><stop offset="1" stop-color="#060f39"/></linearGradient>
+ <linearGradient id="refract" x1="0" y1=".9" x2=".82" y2=".24"><stop stop-color="#384baf" stop-opacity="0"/><stop offset=".42" stop-color="#8886fa" stop-opacity=".16"/><stop offset=".69" stop-color="#041947" stop-opacity=".55"/><stop offset=".81" stop-color="#0b3179" stop-opacity=".85"/><stop offset=".96" stop-color="#5c8cff"/><stop offset="1" stop-color="#a0eaf4"/></linearGradient>
+ <linearGradient id="rim"><stop stop-color="#639bff" stop-opacity="0"/><stop offset=".5" stop-color="#acb5fb" stop-opacity=".6"/><stop offset=".78" stop-color="#e0fcff"/><stop offset="1" stop-color="#79ddfd" stop-opacity=".1"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="26"/></filter>
+ <filter id="haze"><feGaussianBlur stdDeviation="6"/></filter>
+ <path id="line" d="M260 780 C652 680 1065 -2 1405 91 S1500 650 1950 602"/>
+ <path id="base2" d="M-195 265 C165 382 118 922 565 885 S1172 690 1360 1210"/>
+</defs>
+<path fill="url(#base)" d="M0 0h1680v1120H0z"/>
+<ellipse fill="url(#pool)" cx="1380" cy="173" rx="810" ry="585"/>
+<ellipse fill="url(#pool)" cx="90" cy="804" rx="657" ry="690"/>
+<ellipse fill="url(#green)" cx="1580" cy="516" rx="440" ry="460"/>
+<g opacity=".85">
+<use xlink:href="#line" stroke="url(#fold)" stroke-width="130" filter="url(#blur)" fill="none" opacity=".68"/>
+<path d="M420 728C814 568 1065 -2 1405 91S1500 650 1950 602 L1900 954 C1293 669 1550 232 1300 166 S678 681 420 728" fill="url(#fold)" opacity=".98"/>
+<path d="M565 613C838 455 1065 -2 1405 91S1500 650 1950 602 C1469 629 1456 152 1260 134 S826 534 565 613" fill="url(#refract)" opacity=".95"/>
+<use xlink:href="#line" stroke="url(#rim)" stroke-width="4" fill="none" filter="url(#haze)"/>
+<use xlink:href="#line" stroke="url(#rim)" stroke-width="1.7" fill="none"/>
+<path d="M732 501C1061 237 1169 -38 1412 59S1550 540 1900 506" fill="none" stroke="url(#rim)" opacity=".65"/>
+<g transform="translate(0,35)">
+<use xlink:href="#base2" stroke="#6277ff" stroke-width="134" opacity=".36" filter="url(#blur)" fill="none"/>
+<path d="M-195 265 C165 382 118 922 565 885 S1172 690 1360 1210 C1072 765 865 1140 502 982S35 524 -195 455" fill="url(#fold)" opacity=".73"/>
+<use xlink:href="#base2" stroke="#8fa4fe" stroke-width="2" opacity=".53" fill="none"/>
+<use xlink:href="#base2" stroke="#bec2ff" stroke-width="15" opacity=".31" fill="none" filter="url(#haze)"/>
+<path d="M-120 500 Q104 533 210 843T700 1260" fill="none" stroke="#5167b7" opacity=".7" stroke-width="50" filter="url(#blur)"/>
+</g>
+</g></svg>

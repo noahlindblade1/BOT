@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { marketResult, step, transact } from '../bot.mjs';
+import { launchSettings, marketResult, refreshQuotes, step, transact } from '../bot.mjs';
 import { backtest, signals } from '../engine.mjs';
 
 const now = Date.parse('2026-12-29T19:00:00Z');
@@ -35,6 +35,84 @@ test('paper fills reserve all-in cash and deduplicate opposing sides across runs
   const replay = await cycle({ledger, signals:()=>assert.fail('Duplicate forwarded')});
   assert.deepEqual(replay,ledger);
   await assert.rejects(cycle({ledger,settings:{...settings,bankroll:501}}), /bankroll/);
+});
+
+test('a normal restart forgets experimental overrides and preserves initial capital', () => {
+  const ledger = {settings:{...settings, bankroll:400, model:'favorite', slip:0}};
+  const current = launchSettings(ledger);
+  assert.equal(current.bankroll,400);
+  assert.equal(current.model,'auto');
+  assert.equal(current.slip,.01);
+  assert.equal(launchSettings(ledger,{model:'favorite'}).model,'favorite');
+});
+
+test('paper booking independently checks Kelly and expected value', async () => {
+  for (const kelly of [0,.001]) {
+    assert.equal((await cycle({settings:{...settings,kelly}})).positions.length,0);
+  }
+  for (const bad of [{ev:1}, {probability:'0.60'}, {probability:Infinity}, {ev:NaN}]) {
+    assert.equal((await cycle({signals:()=>[{...proposed(contract()),...bad}]})).positions.length,0);
+  }
+});
+
+test('booking rejects wide spreads and tail prices even if a model proposes them',async()=>{
+  // The stub proposes the same position for each setting. Only the risk guard varies.
+  for (const override of [{maxSpread:.009}, {minTail:.486}]) {
+    assert.equal((await cycle({settings:{...settings,...override}})).positions.length,0);
+  }
+  const allowed=await cycle({settings:{...settings,maxSpread:.01,minTail:.485}});
+  assert.equal(allowed.positions.length,1);
+});
+
+test('paper booking requires a recent unchanged book when rechecking',async()=>{
+  const row=contract();
+  const verified={...row, as_of:time(-1000)};
+  const check = extra => async tickers=>{
+    assert.deepEqual(tickers,[row.id]);
+    return new Map([[row.id,{...verified,...extra}]]);
+  };
+  const trade=(await cycle({recheck:check({})})).positions[0];
+  assert.equal(trade.confirmed,verified.as_of);
+  for(const changed of [{event:'other'}, {yes:.48}, {no:.51}, {as_of:time(-30001)},
+    {yes_size:9}, {close:time(-1000)}, {as_of:time(1)}, {open_time:time(-50000)}])
+    assert.equal((await cycle({recheck:check(changed)})).positions.length,0);
+  for(const fail of [async()=>new Map(),async()=>{throw Error('unavailable');}]) {
+    const missed=await cycle({recheck:fail});
+    assert.equal(missed.positions.length,0);
+    assert.deepEqual(missed.observed,[row.event]);
+  }
+});
+
+test('REST quote checks require the exact active instrument, date and complementary depth',async()=>{
+  const r=contract();
+  const ticker=r.id;
+  const get=overrides=>async url=>{
+    assert.ok(url.includes('tickers='+ticker+'&limit=1'));
+    return Response.json({markets:[{ticker, event_ticker:r.event, open_time:r.open_time,
+      close_time:r.close, status:'active', notional_value_dollars:'1.0000', market_type:'binary',
+      yes_ask_dollars:'0.4900', yes_bid_dollars:'0.4800', no_ask_dollars:'0.5200',
+      yes_ask_size_fp:'12.01',yes_bid_size_fp:'8.99', ...overrides}]},
+      {headers:{Date:new Date(now).toUTCString()}});
+  };
+  const q=(await refreshQuotes([ticker,ticker],get({}))).get(ticker);
+  assert.deepEqual([q.yes,q.no,q.yes_size,q.no_size,q.event],[.49,.52,12,8,r.event]);
+  for(const change of [{ticker:'X'}, {status:'inactive'}, {notional_value_dollars:'5'},
+    {mve_selected_legs:[{}]}, {yes_bid_dollars:'0.47'}, {result:'yes'}])
+    assert.equal((await refreshQuotes([ticker],get(change))).size,0);
+  await assert.rejects(refreshQuotes([ticker],async()=>Response.json({markets:[]})),/timestamp/);
+  await assert.rejects(refreshQuotes([ticker],async()=>new Response(null,{status:429})),/429/);
+});
+
+test('invalid journal costs and inconsistent payouts fail before further activity', async()=>{
+  const ledger=await cycle();
+  for(const changed of [{fees:0}, {cost:1}, {payout:10}, {status:'won',settled:time(),payout:0,pnl:-5.18},
+    {status:'lost',settled:time(),payout:10,pnl:4.82}, {status:'lost',settled:time(-1),payout:0,pnl:-5.18}])
+    await assert.rejects(cycle({ledger:{...ledger,positions:[{...ledger.positions[0],...changed}]}}));
+  for(const result of [{value:1,event:'other'},{value:-.01},{value:.25},{value:'1'},{value:2}]) {
+    const state=await cycle({ledger,lookup:async()=>({...result,settled:time()})});
+    assert.equal(state.positions[0].status,'open');
+    assert.equal(state.cash,494.82);
+  }
 });
 
 test('both HTTP receipt times and trading hours must qualify, including at execution', async () => {

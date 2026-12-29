@@ -68,7 +68,8 @@ async function launch() {
     if (stop.signal.aborted) return;
     console.log('Paper mode at', url, 'Press Ctrl+C to stop the bot and dashboard.');
     const args = ['--loop'];
-    if (process.argv.includes("--favorite")) args.push("--settings","favorite-paper.json");
+    if (process.argv.includes("--audited")) args.push("--settings","audited-paper.json");
+    else if (process.argv.includes("--favorite")) args.push("--settings","favorite-paper.json");
     else if (existsSync('private/settings.json')) args.push('--settings','private/settings.json');
     openBrowser();
     await runBot(args,stop);
