@@ -4,6 +4,16 @@
 
 Market Lab is a paper prediction-market bot. It scans public Kalshi and Polymarket US listings, checks conditional arbitrage, simulates directional Kalshi trades, and keeps a local journal. It uses no keys, connects to no brokerage account and cannot place real orders.
 
+## Research desk
+
+The [Desk](https://noahlindblade1.github.io/BOT/docs/#desk) adds 1,321 configurations across 10 [weather rules](scripts/weather.md), 243 [weather filters](scripts/season.md), 1,008 [Ether spread settings](scripts/maker.md) and 60 [Bitcoin forecasts](scripts/spot.md). These settings reuse data. **No strategy passed consistently.** A 15-minute weather delay cleared five checks in an exploratory December replay. On [two earlier samples](scripts/season.md) it won 169 of 193 trades but lost $0.88 after costs on $500. Higher slippage increased the loss to $18.77. The later Bitcoin and Ether tests lost $18.75 and $3.49 respectively.
+
+[Signals](https://noahlindblade1.github.io/BOT/docs/#signals) shows public [SEC Form 4 disclosures](scripts/filings.md), [unusual Polymarket volume](scripts/tape.md) and [NASA satellite comparisons](scripts/orbital.md). These snapshots provide research context only. They do not enter the forecasts or establish insider knowledge. Each linked guide covers its data source, limitations and local refresh command.
+
+For a fresh [60-day paper study](scripts/forward.md), install Node.js 22+ and Python 3.10+, extract the repository and run `Start-Forward-Test.cmd` on Windows or `node scripts/start.mjs --forward` on macOS or Linux. Keep the terminal open and the computer online. **Log** shows progress locally. A first scan sets the calendar for 21 validation days, a two-day pause and 37 test days. The study requires at least 80% station-hour coverage in each active period. GitHub Pages displays saved results and cannot run the collector.
+
+Open **Display & feedback** to choose light, dark or system appearance, transparency, motion and haptics. Use Ctrl+K or ⌘K to jump between views. Strong feedback requests longer pulses on supported browsers. The [optional iPhone app](ios/README.md) includes source for native heavy impacts. It still needs an Xcode build and physical device testing.
+
 ## Read the results
 
 The dashboard separates the retrospective favorite replay, original validation and test, and a later search across millions of settings. The original research covers 6,756 quoted contracts from 1,135 distinct Kalshi events in nine non-sports categories from November 14 through December 29, 2026 UTC. Of these, 5,931 contracts were quoted at the first eligible observation for their event. The source is a selected sample of settled contracts with two-sided quotes. There is no historical Polymarket US performance claim.
@@ -96,4 +106,4 @@ node scripts/sweep-view.mjs --verify
 
 ### Credits
 
-The interface adapts [Rare UI's Fluid Orb](https://rareui.com/components/fluidorb) by Swami Malode. See the [Rare UI license](docs/RareUI-LICENSE.txt) and [Inter font license](docs/Inter-LICENSE.txt). The dashboard uses original glass styling and locally bundled assets. All displayed profits are simulated.
+The interface adapts [Magic UI](https://magicui.design/docs/components) Magic Card and Border Beam effects under the [Magic UI license](docs/MagicUI-LICENSE.txt). It also adapts [Rare UI's Fluid Orb](https://rareui.com/components/fluidorb) by Swami Malode. See the [Rare UI license](docs/RareUI-LICENSE.txt) and [Inter font license](docs/Inter-LICENSE.txt). The dashboard uses original glass styling and locally bundled assets. All displayed profits are simulated.

@@ -1,7 +1,16 @@
+import {workbench} from './desk.mjs'
 import {backtest,dailyRange,research,models,defaults,validate} from './engine.mjs'
 
 const $=x=>document.querySelector(x), main=$('#main'), dialog=$('#dialog')
 const icons={
+ agents:'M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M16 4a3.5 3.5 0 0 1 0 7M17 13a5 5 0 0 1 5 5v2',
+ pulse:'M2 12h5l3-9 4 18 3-9h5',
+ earth:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+ expand:'M4 10V4h6 M14 4h6v6M20 14v6h-6M10 20H4v-6',
+ cloud:'M6 18a4 4 0 1 1 1-8 6 6 0 0 1 12 1 3.5 3.5 0 1 1 0 7Z',
+ grip:'m9 8-4 4 4 4m6-8 4 4-4 4',
+ desk:'M4 19h16M5 15V9m5 6V5m5 10v-4m5 4V4',
  sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
  moon:'M20 16A9 9 0 0 1 8 4A9 9 0 1 0 20 16z',
  shield:'M12 3L4 6v6q0 6 8 10 8-4 8-10V6L12 3z M8.5 12l2.5 2.5 4.5-5',
@@ -36,7 +45,7 @@ const link=(href,label)=>`<a class="link grp" href="#${href}">${label}${icon('ne
 const table=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td class="empty" colspan="${cols.length}">No matching rows</td></tr>`}</tbody></table></div>`
 const head=(h,p,action='')=>`<div class="row tabletop"><div><h2>${h}</h2><div class="descr">${p}</div></div>${action}</div>`
 const heading=(h,sub,actions='')=>`<div class="row title"><div><h1>${h}</h1><div class="subtle">${sub}</div></div><div class="actions">${actions}</div></div>`
-const tabs={overview:['Overview','grid'],models:['Models','flask'],audit:['Audit','shield'],scanner:['Arbitrage','scan'],ledger:['Paper log','log']}
+const tabs={desk:['Desk','desk'],agents:['Agents','agents'],signals:['Signals','pulse'],overview:['Replay','grid'],models:['Models','flask'],audit:['Audit','shield'],scanner:['Arbitrage','scan'],ledger:['Log','log']}
 const colors=['#69afff','#40d8be','#ab9aff','#f8ac77','#4bd2f5','#f682ba','#88d4c6','#a6b8e7']
 let auditFocus='favoriteFinalist'
 let replication,auditData,sweepData,report,base,scan,scanRows=[],historyRows,ledger,segment='test',kind='equity',settings={...defaults},page=0,mode='all',search='',rowsPage=0,toastTimer,tab,curveObserver
@@ -201,18 +210,30 @@ function fillTrades(){
   const list=viewTrades().filter(t=>(t.title+' '+t.ticker+' '+t.category).toLowerCase().includes(search.toLowerCase())).reverse()
   $('#trades').innerHTML=table(['Market','Side','Entry','Forecast','Qty','Stake','P&L'],list.slice(page*12,(page+1)*12).map(t=>`<tr><td title="${esc(t.title)}">${esc(String(t.title||t.ticker).slice(0,70))}<small>${esc(t.ticker)} · ${dt(t.at,false,true)} UTC</small></td><td>${esc(t.side)}</td><td>${cent(t.price)}</td><td>${pct(t.probability)}</td><td>${t.qty}</td><td>${money(t.cost)}</td><td class="${tone(t.pnl)}">${t.pnl==null?'Open':cash(t.pnl)}</td></tr>`))+pager(list.length,page,'trade')
 }
+let forward
+function forwardCard(){
+  const f=forward
+  if(!f)return `<section class="box pad copy gap"><div class="row"><h2>Forward weather test</h2>${tag('Local only')}</div><p class="descr">The 15-minute variation passed five retrospective checks, then failed its first archive check. Record new observations with the same settings over 60 days. Each run starts on the next full date and keeps its own private journal.</p><h3>Run the forward test</h3><p>In the extracted <a href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">project ZIP</a>, launch <code>Start-Forward-Test.cmd</code> on Windows or <code>node scripts/start.mjs --forward</code> on macOS or Linux. Install Node.js 22+ and Python 3.10+ first. Keep the process running. The local Log tab updates every 30 seconds.</p></section>`
+  return `<section class="box gap">${head('Forward weather test',`${dt(f.start,true)} – ${dt(f.end,true)} · Last observation ${dt(f.asOf,true,true)} UTC`,tag(f.status,f.passed===true?'posTag':'soft'))}
+  <div class="numRow tapeStats">${fig('Stations',f.stations,'Latest scan')}${fig('Eligible books',f.markets,'Observed quotes')}${fig('Signals',f.signals,'Before fills')}${fig('Snapshots',cnt(f.snapshots),'Recorded locally')}</div>
+  ${table(['Window','Closed','Open','Reserved','Settled P&L','Max. drawdown'],['validation','test','stress'].map(k=>`<tr><td>${k==='validation'?'Validation':k==='test'?'Later test':'Higher costs'}</td><td>${f[k].count}</td><td>${f[k].open}</td><td>${money(f[k].openCost)}</td><td class="${tone(f[k].pnl)}">${cash(f[k].pnl)}</td><td>${pct(f[k].maxDrawdown,2)}</td></tr>`))}
+  <div class="explain">Coverage so far · ${pct(f.coverage.validation)} validation · ${pct(f.coverage.test)} later test. A minimum of 80% station-hour coverage applies to both. ${f.nextScan?'Next scheduled slot '+dt(f.nextScan,true,true)+' UTC if the collector is running.':''} ${f.errors.length?esc(f.errors.join(' · ')):''}</div></section>`
+  function fig(label,value,sub){return `<div><span>${label}</span><strong>${esc(value)}</strong><small>${sub}</small></div>`}
+}
 function logPage(){
   const p=ledger
   return heading('Paper trading log',p?`Last update ${dt(p.as_of,true,true)} UTC · ${p.positions.length} positions`:'Local journal · No exchange account connected',fileBtn()+(p?buttonExport():''))+
+  forwardCard()+
   (p?`<div class="grid metrics">${metric('Bankroll',money(p.bankroll),'Including open cost','wallet',0)}${metric('Realized P&L',cash(p.realized),'Settled trades','trend',1)}${metric('Open exposure',money(p.exposure),'Capital committed','layers',2)}${metric('Cash',money(p.cash),'Available to allocate','wallet',3)}</div>${tradeTable(p.positions,'Paper positions')}`:`<section class="box pad gap copy"><h2>Run the paper bot on your computer</h2><h3>1 &nbsp; Get the project</h3><p>Download the <a href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">source ZIP</a>, extract it and install Node.js 22+ and Python 3.10+.</p><h3>2 &nbsp; Start the local dashboard</h3><p>Run <code>Start-Paper-Bot.cmd</code> on Windows or <code>sh start-paper-bot.sh</code> on macOS or Linux. Run <code>Start-Audited-Paper.cmd</code> or <code>node scripts/start.mjs --audited</code> to simulate the smaller favorite finalist with 4% maximum exposure. The first run fetches market history. The scanner waits three minutes between passes. To simulate the exploratory favorite rule explicitly, run <code>Start-Favorite-Paper.cmd</code> or <code>node scripts/start.mjs --favorite</code>.</p><h3>3 &nbsp; Check the journal</h3><p>Open the local dashboard, or load <code>private/ledger.json</code> here. No exchange keys or funds are required. GitHub Pages itself does not run the bot.</p></section>`)+
   `<div class="note ${report.passed?'':'warn'}">Default model gate for this report is ${report.passed?'passed for paper testing.':'on hold. Automatic trading stays in cash when the historical checks fail.'} ${link('models','View checks')}</div>`
 }
 function render(){
-  tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'overview'
-  $('nav').innerHTML=Object.entries(tabs).map(([k,[name,i]])=>`<a href="#${k}" ${tab===k?'class="active" aria-current="page"':''}>${icon(i)}${name}</a>`).join('')
+  tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'desk'
+  desk.nav(tab)
   curveObserver?.disconnect()
-  main.innerHTML=({overview,models:modelsPage,audit:auditPage,scanner:scannerPage,ledger:logPage})[tab]()
+  main.innerHTML=({desk:desk.researchDesk,agents:desk.agents,signals:desk.signals,overview,models:modelsPage,audit:auditPage,scanner:scannerPage,ledger:logPage})[tab]()
   polish()
+  desk.polish(tab)
   if($('.chart')){
     curveObserver=new ResizeObserver(plot);curveObserver.observe($('.chart'));plot()
   }
@@ -358,11 +379,9 @@ document.addEventListener('click',e=>{
 main.oninput=e=>{if(e.target.id==='find'){page=0;search=e.target.value;fillTrades()}}
 main.onchange=e=>{if(e.target.id==='filter'){rowsPage=0;mode=e.target.value;fillScans()}}
 window.onhashchange=()=>{page=rowsPage=0;search='';mode='all';render();scrollTo(0,0)}
+const desk=workbench({$,main,icon,esc,cnt,amount,dt,cash,money,tone,pct,tag,link,line,modal,toast,table,head,heading,download,tabs,render})
 async function init(){
-  let theme='dark'
-  try{theme=localStorage.getItem('ml-theme')||theme}catch{}
-  setTheme(theme)
-  $('#theme').onclick=()=>{setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');plot()}
+  const loading=desk.ready(window.privateResearch)
   if(window.privateResearch){replication=window.privateResearch.replication;auditData=window.privateResearch.audit;sweepData=window.privateResearch.sweep}
   else {
     const readReport=async name=>{try{const res=await fetch('./'+name+'.json');return res.ok?await res.json():null}catch{return null}}
@@ -370,10 +389,16 @@ async function init(){
   }
 
   if(isLocal){
-    loadBundle(await (await fetch('./local.json')).json())
+    const local=await (await fetch('./local.json')).json()
+    forward=local.forward
+    if(!local.history){
+      base=await (await fetch('./report.json')).json();report=base.base;extra=base.extra;comparisons=base.robustness
+    }
+    loadBundle(local)
     setInterval(async()=>{
       try{
         const data=await (await fetch('./local.json')).json()
+        forward=data.forward
         if(data.scan)readScan(data.scan)
         if(data.ledger)setLedger(data.ledger)
         if(['scanner','ledger'].includes(tab)&&!dialog.open&&document.activeElement.tagName!=='INPUT')render()
@@ -383,6 +408,7 @@ async function init(){
   else{
     base=await (await fetch('./report.json')).json();report=base.base;scan=base.scan;extra=base.extra;comparisons=base.robustness
   }
+  await loading
   if(extra)segment='extra'
   render()
 }
@@ -486,37 +512,21 @@ void main() {
  gl.uniform2f(gl.getUniformLocation(program,'u_resolution'),canvas.width,canvas.height)
  const time=gl.getUniformLocation(program,'u_time')
  let last=-100
+ let orbIdle=false
  function draw(t){
    if(t-last>42){gl.uniform1f(time,t/1000+10);gl.drawArrays(gl.TRIANGLES,0,3);last=t}
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw)
+   if(!desk.reduce() && !document.hidden)requestAnimationFrame(draw);else orbIdle=true
  }
+ const resume=()=>{if(orbIdle&&!desk.reduce()&&!document.hidden){orbIdle=false;requestAnimationFrame(draw)}}
+ document.addEventListener('visibilitychange',resume)
+ new MutationObserver(resume).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']})
  draw(0)
 }
 startOrb()
 
 
-function setTheme(theme){
-  document.documentElement.dataset.theme=theme==='light'?'light':'dark'
-  $('#theme').innerHTML=icon(theme==='light'?'moon':'sun')
-  try{localStorage.setItem('ml-theme',theme)}catch{}
-}
-function navMove(el){
-  const slider=$('nav .slider')
-  if(el&&slider){
-    slider.style.width=el.offsetWidth+'px'
-    slider.style.transform=`translateX(${el.offsetLeft}px)`
-  }
-}
 function polish(){
-  const nav=$('nav')
-  const slider=document.createElement('span');slider.className='slider';slider.ariaHidden='true'
-  nav.append(slider)
-  const active=nav.querySelector('a.active')
-  navMove(active)
-  document.fonts.ready.then(()=>navMove($('nav a.active')))
-  nav.querySelectorAll('a').forEach(a=>{a.onpointerenter=()=>navMove(a);a.onfocus=()=>navMove(a)})
-  nav.onpointerleave=nav.onfocusout=()=>navMove(active)
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(desk.reduce())return
   main.querySelectorAll('.chartPanel,.strategyBox,.auditLink,.metrics>.box,.infoGrid>.box').forEach((el,i)=>{
     el.animate([{opacity:.4,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:290,delay:Math.min(i*35,150),fill:'backwards',easing:'cubic-bezier(.2,.7,.3,1)'})
   })
@@ -528,7 +538,7 @@ function polish(){
     })
   })
 }
-window.addEventListener('resize',()=>navMove($('nav a.active')))
+
 function auditPage(){
   const a=auditData,g=sweepData
   if(!a||!g)return heading('Research audit','Reference reports are unavailable.')+`<div class="box pad copy"><p>Regenerate the reference reports with the audit and parameter search scripts in the repository.</p></div>`

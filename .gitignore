@@ -12,3 +12,7 @@ __pycache__/
 dist/
 .DS_Store
 *.log
+data/filings/
+data/orbital/
+data/tape*/
+ios/.check/

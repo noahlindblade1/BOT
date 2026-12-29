@@ -7,12 +7,14 @@
 <title>Market Lab · Prediction markets</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f60ee'/%3E%3Cpath d='M6 23V14L12 8V23M16 23V16L25 7V23' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./desk.css">
 </head>
 <body>
-<header><div class="wrap head"><a href="#overview" class="brand" aria-label="Market Lab overview"><span class="orb"><canvas id="orb" width="96" height="96" aria-hidden="true"></canvas></span>Market Lab</a>
-<nav aria-label="Dashboard"></nav><div class="right"><span class="pill paper"><i></i>Paper only</span><button id="theme" aria-label="Switch color theme" class="square"></button><button id="help" class="square" aria-label="How the backtest works"></button></div></div></header>
+<svg aria-hidden="true" focusable="false" class="gooDef" width="0" height="0"><defs><filter id="viscosity" x="-10%" y="-70%" width="120%" height="240%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5" result="diffuse"/><feColorMatrix in="diffuse" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 19 -8"/></filter></defs></svg>
+<header><div class="wrap head"><a href="#desk" class="brand" aria-label="Market Lab research desk"><span class="orb"><canvas id="orb" width="96" height="96" aria-hidden="true"></canvas></span>Market Lab</a>
+<nav aria-label="Dashboard"></nav><div class="right"><span class="pill paper"><i></i>Paper only</span><button id="quick" aria-label="Find a view" title="Go to · Ctrl / ⌘ K"></button><button id="prefs" aria-label="Display and feedback" title="Display and feedback" class="square"></button><button id="theme" aria-label="Switch color theme" class="square"></button><button id="help" class="square" aria-label="How the backtest works"></button></div></div></header>
 <main class="wrap" id="main"><div class="box empty" role="status">Loading research results…</div></main>
-<footer class="wrap"><div>Market Lab &nbsp; · &nbsp; <a href="https://rareui.com" target="_blank" rel="noreferrer">Fluid Orb by Rare UI</a></div><a href="https://github.com/noahlindblade1/BOT" rel="noopener noreferrer" target="_blank">View on GitHub ↗</a></footer>
+<footer class="wrap"><div>Market Lab &nbsp; · &nbsp; <a href="https://rareui.com" target="_blank" rel="noreferrer">Rare UI</a> &nbsp; · &nbsp; <a href="https://magicui.design/docs/components" target="_blank" rel="noreferrer">Magic UI</a></div><a href="https://github.com/noahlindblade1/BOT" rel="noopener noreferrer" target="_blank">View on GitHub ↗</a></footer>
 <dialog id="dialog"></dialog>
 <input type="file" accept=".json,application/json" id="load" hidden>
 <div id="toast" role="status"></div>

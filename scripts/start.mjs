@@ -7,8 +7,9 @@ import { runBot } from '../bot.mjs';
 process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 const stop = new AbortController();
 const windows = process.platform === 'win32';
+const team = process.argv.includes('--team');
 const forward = process.argv.includes('--forward');
-const url = 'http://127.0.0.1:8787/' + (forward ? '#ledger' : '');
+const url = 'http://127.0.0.1:8787/' + (team ? '#agents' : forward ? '#ledger' : '');
 for (const sig of ['SIGINT','SIGTERM']) process.once(sig, () => stop.abort());
 
 function findPython() {
@@ -35,7 +36,7 @@ function openBrowser() {
 
 async function launch() {
   process.env.PYTHON = findPython();
-  if (!forward && !existsSync('data/history.json')) {
+  if (!forward && !team && !existsSync('data/history.json')) {
     console.log('Fetching historical markets from Kalshi. The first run can take several minutes.');
     await new Promise((ok,fail)=>{
       const init = spawn(process.env.PYTHON,['scripts/history.py'],{signal:stop.signal,stdio:'inherit'});
@@ -73,11 +74,11 @@ async function launch() {
     else if (process.argv.includes("--favorite")) args.push("--settings","favorite-paper.json");
     else if (existsSync('private/settings.json')) args.push('--settings','private/settings.json');
     openBrowser();
-    if (forward) {
+    if (forward||team) {
       await new Promise((ok,fail)=>{
-        const worker=spawn(process.env.PYTHON,['scripts/forward.py','--loop'],{signal:stop.signal,stdio:'inherit'});
+        const worker=spawn(team?process.execPath:process.env.PYTHON,[team?'scripts/run-team.mjs':'scripts/forward.py','--loop'],{signal:stop.signal,stdio:'inherit'});
         worker.once('error',fail);
-        worker.once('close',code=>code===0||stop.signal.aborted?ok():fail(new Error('Forward test stopped. Check output above.')));
+        worker.once('close',code=>code===0||stop.signal.aborted?ok():fail(new Error('Paper process stopped. Check output above.')));
       });
     } else await runBot(args,stop);
   } finally {
