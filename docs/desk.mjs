@@ -355,14 +355,15 @@ const readTeam=async manual=>{
   try{
     const remote='https://raw.githubusercontent.com/noahlindblade1/BOT/paper-feed/team.json'
     const online=!window.privateResearch&&!onDevice
-    const url=online&&sources.team?.source==='hosted'?remote:'./team.json'
+    const url=online?remote:'./team.json'
     const data=window.privateResearch?sources.team:await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error();return r.json()})
     if(data&&data.accounts?.length===3&&Number.isFinite(data.asOf)){
-      const changed=!teamData||data.asOf>teamData.asOf||disconnected
+      if(teamData&&data.asOf<teamData.asOf)throw Error('Out-of-order ledger')
+      const changed=!teamData||data.asOf>teamData.asOf||disconnected||data.source!==teamData.source
       disconnected=false
       if(changed)teamData=data
       if(manual)toast(changed?'Updated paper accounts':'Showing the latest saved scan')
-      if(changed&&location.hash==='#agents'&&!$('#dialog').open)render()
+      if(location.hash==='#agents'&&!$('#dialog').open&&(changed||(!manual&&Date.now()/1000-data.asOf>Math.max(data.interval*1.7,300))))render()
     }else if(manual)toast('Waiting for a first scan')
   }catch{
     if(manual)toast('Feed unavailable. Showing the last saved scan.')
@@ -373,7 +374,7 @@ const readTeam=async manual=>{
   }finally{teamBusy=false}
 }
 function teamNotes(){
-  modal('Paper trading desk',`<p>Three independent simulations each start with $10,000. They can see the same book, so adding them together would double count liquidity. The 10% goal has no deadline or promised return.</p>
+  modal('Paper trading desk',`<p>The shared desk requests an hourly scan at 17 minutes past the hour. The page checks for updates every 90 seconds. Refresh retrieves the latest saved run.</p><p>Three independent simulations each start with $10,000. They can see the same book, so adding them together would double count liquidity. The 10% goal has no deadline or promised return.</p>
     <h3>Follow the decisions</h3><p>Each strategy uses programmed rules. CFO reviews the budget first. The analyst checks the station report, the quant sizes the order and the skeptic tests risk before the CEO records the decision. Open a review for the actual checks.</p>
     <h3>Run your own accounts</h3><p>Extract the <a class="link" href="https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip">project ZIP</a>. With Node 22+ and Python 3.10+, start <code>Start-Agents.cmd</code> on Windows or <code>node scripts/start.mjs --team</code> on Mac or Linux. Keep the window open. This separate local session scans again three minutes after each pass.</p>
     <p>Prices are simulated. Bid marks can be stale. Only confirmed settlements release cash. These accounts operate independently of the locked 60-day test.</p>
@@ -391,7 +392,7 @@ function agents(){
   const s=teamData
   const now=Date.now()/1000, age=now-(s?.asOf||0)
   const status=window.privateResearch?'Saved snapshot':disconnected?'Disconnected':!s?'Awaiting first scan':s.errors?.length?'Feed incomplete':s.source==='snapshot'?'Saved snapshot':age>Math.max(s.interval*1.7,300)?'Last saved scan':onDevice?'Local scan':'Shared scan'
-  const title=heading('Paper agents',`${status}${s?' · '+tinyTime(s.asOf):''} · Rules-based research`,cta('teamInfo','Setup','sliders')+(!window.privateResearch?cta('teamRefresh','Refresh','pulse','','main'):''))
+  const title=heading('Paper agents',`${status}${s?' · '+tinyTime(s.asOf):''} · Rule-based agents`,cta('teamInfo','Setup','sliders')+(!window.privateResearch?cta('teamRefresh','Refresh','pulse','','main'):''))
   if(!s)return title+`<div class="box pad copy"><h2>Waiting for the first paper scan</h2><p>Run Start-Agents.cmd or node scripts/start.mjs --team to start the three accounts. The first live check can take a minute.</p></div>`
   const picks=s.accounts.filter(a=>pickedBook==='all'||pickedBook===a.id)
   const entries=picks.flatMap(a=>a.positions.map(p=>`<tr><td>${titleFor[a.id]}</td><td>${esc(p.title)}</td><td>${cnt(p.qty)}</td><td>${cnt(p.price)}¢</td><td>${teamMoney(p.cost)}</td><td>${p.mark==null?'—':cnt(p.mark)+'¢'}</td><td>${tinyTime(p.at)}</td></tr>`))
@@ -399,29 +400,29 @@ function agents(){
   return title+`<div class="portfolio gap">${s.accounts.map(a=>`<section class="surface box glow fund" data-book="${a.id}">
     <div class="row"><h2>${titleFor[a.id]}</h2>${tag(a.positions.length+' open')}</div>
     <div class="descr">${teamJobs[a.id]}</div>
-    <div class="fundValue">${teamMoney(a.equity)} <small class="${tone(a.equity-1000000)}">${pct((a.equity-1000000)/1000000,3)}</small></div>
+    <div class="fundValue" title="Equity marked to the last bid">${teamMoney(a.equity)} <small class="${tone(a.equity-1000000)}">${pct((a.equity-1000000)/1000000,3)}</small></div>
     ${sparkTeam(a)}
     ${line('Available cash',teamMoney(a.cash))}${line('Capital committed',teamMoney(a.exposure))}${line('Realized P&L',cash(a.realized/100),tone(a.realized))}
     <div class="row infoBar"><span>${cnt(a.closed)} settled${a.staleMarks?' · '+cnt(a.staleMarks)+' stale marks':''}</span>${cta('teamAccount','Risk limits','shield',a.id,'bare')}</div>
    </section>`).join('')}</div>
    <section class="box pad gap teamBrief glow"><div class="row"><h2>CEO briefing</h2>${cta('teamPhone','Phone alerts','pulse','','bare')}</div><p>${esc(s.brief)}</p>
-   <div class="descr">${cnt(s.cycles)} scans · ${cnt(s.stations)} stations · ${cnt(s.books)} books · ${cnt(s.signals)} confirmed signals in the last scan</div>
+   <div class="descr">${s.source==='hosted'&&!window.privateResearch?'Hourly via GitHub Actions · ':onDevice?'Local runner · ':''}${cnt(s.cycles)} scans · ${cnt(s.stations)} stations · ${cnt(s.books)} books · ${cnt(s.signals)} confirmed signals in the last scan</div>
    ${s.errors?.length?`<div class="note warn">${esc(s.errors.join(' · '))}</div>`:''}
    <div class="handoff">${roles.map(([r,t],i)=>`<div><b>${r}</b><small>${t}</small></div>`+(i<4?icon('next'):'')).join('')}</div></section>
    <div class="teamFilter row gap"><h2>Decision log</h2>${picker('teamPick',pickedBook,[['all','All'],['stable','Stable'],['target','Target'],['lab','Lab']])}</div>
    <section class="box gap">${log.length?table(['UTC','Account','Contract','Decision','Review'],log.slice(0,50).map(r=>`<tr><td>${dt(r.at*1000,false,true)}</td><td>${titleFor[r.account]}</td><td>${esc(r.title||r.ticker)}</td><td>${tag(esc(r.decision),r.decision==='Buy'?'posTag':'soft')}</td><td>${cta('teamDetail','Trace','next',r.i,'bare')}</td></tr>`)):'<div class="empty">No qualifying proposals yet. The accounts keep cash until a signal passes review.</div>'}</section>
    <section class="box gap">${head('Open positions','Simulated YES entries · Opening cost includes fees and slippage')}${entries.length?table(['Account','Contract','Shares','Fill','Cost','Bid mark','Opened'],entries):'<div class="empty">No open positions for this selection.</div>'}</section>
-   <div class="note">Each simulation starts with $10,000. Accounts share observations and can compete for the same liquidity. The 10% target is an objective. Historical checks failed on both earlier samples. No real money is connected.</div>`
+   <div class="note">Each simulation starts with $10,000. Equity includes open positions at the last available bid. Review the timestamp before using a saved result. Accounts share observations and can compete for the same liquidity. The 10% target is an objective. Historical checks failed on both earlier samples. No real money is connected.</div>`
 }
 function teamAction(k,v){
   const s=teamData
   if(k==='teamInfo')return teamNotes()
   if(k==='teamRefresh')return readTeam(true)
   if(k==='teamPick'){pickedBook=v;render();return}
-  if(k==='teamPhone')return modal('CEO phone alerts',`<p>Phone delivery is off by default. Read the latest brief here. Keep credentials and the recipient on your private machine.</p><p>${esc(s.brief)}</p>${safeSource('https://github.com/noahlindblade1/BOT/blob/main/scripts/team.md#phone-alerts','Phone setup')}`)
+  if(k==='teamPhone')return modal('CEO phone alerts',`<p>Inkbox delivery is managed privately through ChatGPT. This page shows the shared paper ledger. It cannot view your phone number or verify private schedules.</p><p>${esc(s.brief)}</p>${safeSource('https://github.com/noahlindblade1/BOT/blob/main/scripts/team.md#phone-alerts','Phone setup')}`)
   if(k==='teamAccount'){
     const a=s.accounts.find(x=>x.id===v)
-    modal(titleFor[v],`<p>${teamJobs[v]}</p>${line('Initial balance','$10,000.00')}${line('Maximum per trade',teamMoney(a.limit))}${line('Exposure ceiling',teamMoney(a.ceiling))}${line('Kelly fraction',pct(a.kelly))}${line('Equity change',cash((a.equity-1000000)/100),tone(a.equity-1000000))}<div class="note">Each simulation can use at most the displayed depth. Losses are possible on every account.</div>`)
+    modal(titleFor[v],`<p>${teamJobs[v]}</p>${line('Initial balance','$10,000.00')}${line('Maximum per trade',teamMoney(a.limit))}${line('Maximum exposure',teamMoney(a.ceiling))+line('Drawdown pause',pct(a.stop))}${line('Kelly fraction',pct(a.kelly))}${line('Equity change',cash((a.equity-1000000)/100),tone(a.equity-1000000))}<div class="note">Each simulation can use at most the displayed depth. Losses are possible on every account.</div>`)
   }
   if(k==='teamDetail'){
     const r=s.reviews[+v]
