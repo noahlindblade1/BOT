@@ -1,0 +1,14 @@
+private/
+data/*.json
+data/*.csv
+data/*.gz
+data/cache*
+*.sqlite*
+.env*
+*.pem
+*.key
+node_modules/
+__pycache__/
+dist/
+.DS_Store
+*.log
