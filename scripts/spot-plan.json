@@ -1,0 +1,44 @@
+{
+  "series": "KXBTC15M",
+  "fitStart": "2026-12-01",
+  "validationStart": "2026-12-13",
+  "testStart": "2026-12-20",
+  "endExclusive": "2026-12-28",
+  "minutes": [
+    2,
+    6,
+    10,
+    13,
+    14
+  ],
+  "models": [
+    "Spot volatility",
+    "Blended odds",
+    "Flow reversal"
+  ],
+  "minEdges": [
+    0,
+    0.02,
+    0.05,
+    0.08
+  ],
+  "lagSeconds": 10,
+  "bankroll": 500,
+  "cap": 5,
+  "kelly": 0.15,
+  "exposure": 0.04,
+  "maxSpread": 0.04,
+  "slip": 0.01,
+  "stressSlip": 0.02,
+  "fee": 0.07,
+  "ridge": 15,
+  "rank": "validation realized net minus 25 percent of peak dollar drawdown and all unresolved costs; rank configurations with at least 20 validation trades first, use deterministic first tie. Score test only for selected configuration.",
+  "checks": [
+    "At least 20 validation trades",
+    "Positive risk-adjusted validation score",
+    "At least 30 test trades",
+    "Positive test P&L and positive stressed P&L",
+    "Lower test Brier than midpoint"
+  ],
+  "scope": "The gate is for further paper investigation only. No live execution or claim of statistical significance."
+}
