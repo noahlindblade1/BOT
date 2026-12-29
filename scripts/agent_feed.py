@@ -1,6 +1,7 @@
 """Read a live public weather and mark snapshot for the three local paper accounts.
 
-The JSON request is {"open": ["KXLOWTBOS-26DEC30-B30.5"]}. All prices are
+The JSON request accepts "open" and its subset "target" as arrays of tickers.
+Set "exitsOnly" to true for a fast, bid-only check. All prices are
 whole cents, probabilities are fractions and timestamps are UTC Unix seconds.
 This worker never opens the independent forward-study journal or sends orders.
 """
@@ -134,11 +135,87 @@ def listings(slot, fetch=f.get):
     return output
 
 
+def exit_get(path, **params):
+    """Use the server date so cached time counts against the 15-second budget."""
+    url = f.API + path + "?" + f.urlencode(params, safe=",", doseq=True)
+    request = f.Request(url, headers={"User-Agent": "MarketLab/1.0 (public weather research)",
+                                      "Cache-Control": "no-cache"})
+    with f.urlopen(request, timeout=6) as response:
+        stamp = int(f.parsedate_to_datetime(response.headers["Date"]).timestamp())
+        return json.load(response), stamp
+
+
+def exit_bid(market, book, at, now):
+    ticker = market["ticker"]
+    if (book["ticker"] != ticker or market["event_ticker"] != ticker.split("-B", 1)[0]
+            or market["status"] != "active" or market.get("result") or market.get("settlement_ts")
+            or market.get("is_provisional") or market.get("mve_selected_legs")
+            or market["market_type"] != "binary" or Decimal(str(market["notional_value_dollars"])) != 1
+            or not f.w.unix(market["open_time"]) <= at <= now < f.w.unix(market["close_time"])):
+        return
+    levels = book["orderbook_fp"]
+    bids = [(f.point(p), int(Decimal(q))) for p, q in levels["yes_dollars"]]
+    if not bids or len(set(p for p, q in bids)) != len(bids):
+        return
+    bid, depth = max(bids)
+    ask = 100 - max((f.point(p) for p, _ in levels.get("no_dollars") or []), default=0)
+    size = min(depth, int(Decimal(str(market["yes_bid_size_fp"]))))
+    if bid < ask and bid == f.point(market["yes_bid_dollars"]) and size > 0:
+        return dict(bid=bid, size=size, at=at)
+
+
+def exits(tickers, fetch, clock):
+    """One concurrent round trip per batch. Missing or stale quotes never fill."""
+    fetch = exit_get if fetch is f.get else fetch
+    tickers = sorted(set(tickers))
+    books, closes, errors = {}, {}, []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for i in range(0, len(tickers), 40):
+            batch = tickers[i:i + 40]
+            status = pool.submit(fetch, "markets", tickers=",".join(batch), status="open", limit=len(batch))
+            depth = pool.submit(fetch, "markets/orderbooks", tickers=batch)
+            try:
+                markets, seen = status.result()
+                orderbooks, read_at = depth.result()
+                now = clock()
+                at = min(seen, read_at)
+                if not now - 15 <= at <= max(seen, read_at) <= now:
+                    raise ValueError("Stale exit check")
+                rows = {m["ticker"]: m for m in markets["markets"]}
+                levels = {b["ticker"]: b for b in orderbooks["orderbooks"]}
+                if len(rows) != len(markets["markets"]) or len(levels) != len(orderbooks["orderbooks"]):
+                    raise ValueError("Duplicate exit quote")
+                for ticker in batch:
+                    if ticker not in rows or ticker not in levels:
+                        continue
+                    try:
+                        quote = exit_bid(rows[ticker], levels[ticker], at, now)
+                        if quote:
+                            books[ticker] = quote
+                            closes[ticker] = f.w.unix(rows[ticker]["close_time"])
+                    except (AttributeError, ArithmeticError, KeyError, TypeError, ValueError):
+                        continue
+            except Exception as exc:
+                errors.append("Bid check unavailable (" + type(exc).__name__ + ")")
+    now = clock()
+    if errors:
+        books.clear()  # Never trade a partially failed exit batch.
+    return dict(asOf=now, exitBooks={k: q for k, q in books.items() if 0 <= now - q["at"] <= 15
+                                    and now < closes[k]},
+                errors=errors)
+
+
 def read(request, fetch=f.get, clock=f.CLOCK):
     tickers = request.get("open", []) if isinstance(request, dict) else None
     if (not isinstance(tickers, list) or len(tickers) > 1000
             or any(not supported(t) for t in tickers)):
         raise ValueError("Invalid weather positions")
+    target = request.get("target", [])
+    if (not isinstance(target, list) or len(target) > 1000 or any(not supported(t) for t in target)
+            or not set(target).issubset(tickers) or type(request.get("exitsOnly", False)) is not bool):
+        raise ValueError("Invalid exit targets")
+    if request.get("exitsOnly"):
+        return exits(target, fetch, clock)
     marks, settled, errors = portfolio(tickers, fetch, clock)
     slot = clock()
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -148,8 +225,12 @@ def read(request, fetch=f.get, clock=f.CLOCK):
             markets = mapping.result()
         except Exception:
             markets = {}  # Optional map metadata never blocks valid weather signals.
-    now = clock()
+    # Run after weather collection to avoid consuming a short-lived bid during a long scan.
+    result = exits(set(target) - set(settled), fetch, clock)
+    now = result["asOf"]
     quotes = []
+    for ticker, book in result["exitBooks"].items():
+        marks[ticker] = book["bid"]
     errors += snap["errors"]
     for q in snap["confirmed"]:
         if (errors or q["ticker"] in settled or not supported(q["ticker"])
@@ -159,6 +240,9 @@ def read(request, fetch=f.get, clock=f.CLOCK):
                 or q["event"] not in f.schedule(now)):
             continue
         ticker = q["ticker"]
+        bid = result["exitBooks"].get(ticker)
+        if bid and bid["bid"] != q["bid"]:
+            continue  # The previously confirmed entry quote moved during the exit check.
         marks[ticker] = q["bid"]
         title = f"{q['station']} daily low · {q['lower']} to {q['upper']}°F"
         reason = (f"Station low {q['low']:.1f}°F, up {q['current'] - q['low']:.1f}°F "
@@ -167,16 +251,20 @@ def read(request, fetch=f.get, clock=f.CLOCK):
                            bid=q["bid"], size=min(q["depth"], q["bookDepth"]), close=q["close"],
                            at=q["bookAt"], observed=q["observed"], p=q["p"], reason=reason))
     return dict(asOf=now, stations=len(snap["eligible"]), books=len(snap["quotes"]), quotes=quotes,
-                marks=marks, settled=settled, errors=errors, markets=markets)
+                exitErrors=result["errors"],
+                marks=marks, settled=settled, errors=errors, markets=markets, exitBooks=result["exitBooks"])
 
 
 if __name__ == "__main__":
+    request = {}
     try:
         raw = "" if sys.stdin.isatty() else sys.stdin.read(65537).strip()
         if len(raw) > 65536:
             raise ValueError("Request too large")
-        report = read(json.loads(raw or "{}"))
+        request = json.loads(raw or "{}")
+        report = read(request)
     except Exception as exc:
-        report = dict(asOf=f.CLOCK(), stations=0, books=0, quotes=[], marks={}, settled={}, markets={},
-                      errors=["Refresh blocked (" + type(exc).__name__ + ")"])
+        report = dict(asOf=f.CLOCK(), exitBooks={}, errors=["Refresh blocked (" + type(exc).__name__ + ")"])
+        if not isinstance(request, dict) or request.get("exitsOnly") is not True:
+            report.update(stations=0, books=0, quotes=[], marks={}, settled={}, markets={})
     print(json.dumps(report, allow_nan=False, separators=(",", ":")))

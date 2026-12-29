@@ -2,7 +2,7 @@ name: Paper agents
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '2-59/5 * * * *'
   push:
     branches: [main]
     paths: ['.github/workflows/agents.yml', 'scripts/agent_feed.py', 'scripts/team.mjs', 'scripts/run-team.mjs']
@@ -37,6 +37,8 @@ jobs:
             cp docs/team.json private/team.json
           fi
       - name: Run the paper accounts
+        env:
+          MARKET_LAB_INTERVAL: '300'
         run: node scripts/run-team.mjs --hosted
       - name: Publish simulation data only
         shell: bash
