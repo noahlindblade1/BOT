@@ -1,0 +1,137 @@
+{
+  "name": "Bitcoin spot",
+  "source": "Kalshi and Binance BTCUSDT",
+  "trials": 60,
+  "plan": {
+    "series": "KXBTC15M",
+    "fitStart": "2026-12-01",
+    "validationStart": "2026-12-13",
+    "testStart": "2026-12-20",
+    "endExclusive": "2026-12-28",
+    "minutes": [
+      2,
+      6,
+      10,
+      13,
+      14
+    ],
+    "models": [
+      "Spot volatility",
+      "Blended odds",
+      "Flow reversal"
+    ],
+    "minEdges": [
+      0,
+      0.02,
+      0.05,
+      0.08
+    ],
+    "lagSeconds": 10,
+    "bankroll": 500,
+    "cap": 5,
+    "kelly": 0.15,
+    "exposure": 0.04,
+    "maxSpread": 0.04,
+    "slip": 0.01,
+    "stressSlip": 0.02,
+    "fee": 0.07,
+    "ridge": 15,
+    "rank": "validation realized net minus 25 percent of peak dollar drawdown and all unresolved costs; rank configurations with at least 20 validation trades first, use deterministic first tie. Score test only for selected configuration.",
+    "checks": [
+      "At least 20 validation trades",
+      "Positive risk-adjusted validation score",
+      "At least 30 test trades",
+      "Positive test P&L and positive stressed P&L",
+      "Lower test Brier than midpoint"
+    ],
+    "scope": "The gate is for further paper investigation only. No live execution or claim of statistical significance."
+  },
+  "events": 2560,
+  "quotes": 11610,
+  "testEvents": 713,
+  "selected": {
+    "minute": 13,
+    "model": "Spot volatility",
+    "coefficients": null,
+    "edge": 0.08
+  },
+  "validation": {
+    "count": 120,
+    "wins": 33,
+    "pnl": 45.33,
+    "cost": 586.67,
+    "fees": 30.7,
+    "maxDrawdown": 0.1794111,
+    "brier": 0.084735313,
+    "marketBrier": 0.07942416,
+    "scored": 610,
+    "days": 7,
+    "daily": {
+      "2026-12-13": 6.71,
+      "2026-12-14": -11.44,
+      "2026-12-15": -45.41,
+      "2026-12-16": 120.22,
+      "2026-12-17": -43.37,
+      "2026-12-18": 21.03,
+      "2026-12-19": -2.41
+    },
+    "openCost": 0,
+    "score": 21.7325
+  },
+  "test": {
+    "count": 128,
+    "wins": 26,
+    "pnl": -18.75,
+    "cost": 621.75,
+    "fees": 33.07,
+    "maxDrawdown": 0.4633,
+    "brier": 0.083832392,
+    "marketBrier": 0.07786268,
+    "scored": 712,
+    "days": 8,
+    "daily": {
+      "2026-12-20": -82.12,
+      "2026-12-21": 5.37,
+      "2026-12-22": -10.22,
+      "2026-12-23": -67.9,
+      "2026-12-24": -57.21,
+      "2026-12-25": 64.2,
+      "2026-12-26": -17.57,
+      "2026-12-27": 146.7
+    },
+    "openCost": 0,
+    "score": -76.6625
+  },
+  "stress": {
+    "count": 109,
+    "wins": 21,
+    "pnl": -45.2,
+    "cost": 529.2,
+    "fees": 27.85,
+    "maxDrawdown": 0.45968,
+    "brier": 0.083832392,
+    "marketBrier": 0.07786268,
+    "scored": 712,
+    "days": 8,
+    "daily": {
+      "2026-12-20": -82.38,
+      "2026-12-21": 3.34,
+      "2026-12-22": 2.32,
+      "2026-12-23": -61.24,
+      "2026-12-24": -53.43,
+      "2026-12-25": 36.32,
+      "2026-12-26": -16.85,
+      "2026-12-27": 126.72
+    },
+    "openCost": 0,
+    "score": -102.66
+  },
+  "passed": false,
+  "checks": {
+    "At least 20 validation trades": true,
+    "Positive risk-adjusted validation score": true,
+    "At least 30 test trades": true,
+    "Positive test P&L and positive stressed P&L": false,
+    "Lower test Brier than midpoint": false
+  }
+}
