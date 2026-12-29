@@ -1,0 +1,175 @@
+{
+  "as_of": "2026-12-29T20:23:05Z",
+  "source": "NASA GIBS",
+  "layer": "NOAA-20 VIIRS · True color",
+  "layerId": "VIIRS_NOAA20_CorrectedReflectance_TrueColor",
+  "attribution": "NASA Earthdata GIBS · NOAA-20 VIIRS",
+  "metricLabel": "Cloud tops ≥8 km",
+  "metricUnit": "%",
+  "metricLayer": "VIIRS_NOAA20_Cloud_Top_Height_Day",
+  "paletteUrl": "https://gibs.earthdata.nasa.gov/colormaps/v1.3/MODIS_VIIRS_Cloud_Top_Height.xml",
+  "paletteSha256": "9f41891fc5fe2eecbbf21c0eea28d4378f674aca60a3d55340e40966c36d12c8",
+  "caveat": "Share of valid cloud-top pixels at or above 8 km. Coverage is the share of all map pixels with a valid reading. Missing readings can include clear skies or data gaps. Daily images may be revised. Original release times are unknown.",
+  "regions": [
+    {
+      "id": "gulf",
+      "name": "Gulf Coast",
+      "sector": "Energy",
+      "context": "Compare weather over Texas and Louisiana. Check port and offshore notices before inferring an outage.",
+      "bbox": [
+        -99.5,
+        26.081583,
+        -86.5,
+        32.226382
+      ],
+      "frames": [
+        {
+          "date": "2026-12-20",
+          "image": "earth/gulf-2026-12-20-57c1732f.jpg",
+          "url": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:3857&BBOX=-11076289.33,3009188.89,-9629135.95,3793063.64&WIDTH=1200&HEIGHT=650&FORMAT=image/jpeg&TIME=2026-12-20",
+          "metricUrl": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_Cloud_Top_Height_Day&STYLES=&SRS=EPSG:3857&BBOX=-11076289.33,3009188.89,-9629135.95,3793063.64&WIDTH=1200&HEIGHT=650&FORMAT=image/png&TIME=2026-12-20",
+          "sha256": "57c1732f4d0bd6f472084f47b95adc43abbcc18305c310540b8843e5acf666e4",
+          "metricSha256": "6940e906dab9915def65070e8dd680459a645567f3aed70a54ba4d7daa4297cf",
+          "validPixels": 730727,
+          "highPixels": 638223,
+          "totalPixels": 780000,
+          "coverage": 93.68,
+          "metric": 87.34
+        },
+        {
+          "date": "2026-12-27",
+          "image": "earth/gulf-2026-12-27-c1960ee4.jpg",
+          "url": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:3857&BBOX=-11076289.33,3009188.89,-9629135.95,3793063.64&WIDTH=1200&HEIGHT=650&FORMAT=image/jpeg&TIME=2026-12-27",
+          "metricUrl": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_Cloud_Top_Height_Day&STYLES=&SRS=EPSG:3857&BBOX=-11076289.33,3009188.89,-9629135.95,3793063.64&WIDTH=1200&HEIGHT=650&FORMAT=image/png&TIME=2026-12-27",
+          "sha256": "c1960ee4c547843d3d989b3bf268d4f622a66bce77d4511cc327bcb61abac779",
+          "metricSha256": "5dc27523514ffe6dcf8faf56e3c2b7a0320da7e77cf5777ca230d7b154a70079",
+          "validPixels": 114016,
+          "highPixels": 0,
+          "totalPixels": 780000,
+          "coverage": 14.62,
+          "metric": 0.0
+        }
+      ]
+    },
+    {
+      "id": "valley",
+      "name": "California",
+      "sector": "Agriculture",
+      "context": "Inspect the Central Valley and Sierra Nevada. Confirm rainfall and snowpack with ground sensors.",
+      "bbox": [
+        -125.5,
+        34.893123,
+        -114.5,
+        39.632252
+      ],
+      "frames": [
+        {
+          "date": "2026-12-20",
+          "image": "earth/valley-2026-12-20-10726ae2.jpg",
+          "url": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:3857&BBOX=-13970596.09,4149366.51,-12746081.70,4812645.14&WIDTH=1200&HEIGHT=650&FORMAT=image/jpeg&TIME=2026-12-20",
+          "metricUrl": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_Cloud_Top_Height_Day&STYLES=&SRS=EPSG:3857&BBOX=-13970596.09,4149366.51,-12746081.70,4812645.14&WIDTH=1200&HEIGHT=650&FORMAT=image/png&TIME=2026-12-20",
+          "sha256": "10726ae2352089b1287b4fb1a70b4181dd36e559c13ed688a86b0cd3070bd98f",
+          "metricSha256": "427e79a9db68b0f63d8d4b1589e53381c057a00837413aa6e50be7ad773ca9f2",
+          "validPixels": 500990,
+          "highPixels": 149206,
+          "totalPixels": 780000,
+          "coverage": 64.23,
+          "metric": 29.78
+        },
+        {
+          "date": "2026-12-27",
+          "image": "earth/valley-2026-12-27-7c51631c.jpg",
+          "url": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:3857&BBOX=-13970596.09,4149366.51,-12746081.70,4812645.14&WIDTH=1200&HEIGHT=650&FORMAT=image/jpeg&TIME=2026-12-27",
+          "metricUrl": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_Cloud_Top_Height_Day&STYLES=&SRS=EPSG:3857&BBOX=-13970596.09,4149366.51,-12746081.70,4812645.14&WIDTH=1200&HEIGHT=650&FORMAT=image/png&TIME=2026-12-27",
+          "sha256": "7c51631cc6a9c4951ce88de054e4042ff2f913568643135a8ba495e3980ee003",
+          "metricSha256": "71df44d76309112e6e36d9eafe0441df27ffcfe5b83ec3da5a5f6fad5e3675fc",
+          "validPixels": 362931,
+          "highPixels": 79604,
+          "totalPixels": 780000,
+          "coverage": 46.53,
+          "metric": 21.93
+        }
+      ]
+    },
+    {
+      "id": "desert",
+      "name": "Arizona",
+      "sector": "Solar power",
+      "context": "Review the desert Southwest. Verify local irradiance and generation separately.",
+      "bbox": [
+        -117.0,
+        31.725346,
+        -107.0,
+        36.215339
+      ],
+      "frames": [
+        {
+          "date": "2026-12-20",
+          "image": "earth/desert-2026-12-20-57aaaebb.jpg",
+          "url": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:3857&BBOX=-13024380.42,3727311.74,-11911185.51,4330292.31&WIDTH=1200&HEIGHT=650&FORMAT=image/jpeg&TIME=2026-12-20",
+          "metricUrl": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_Cloud_Top_Height_Day&STYLES=&SRS=EPSG:3857&BBOX=-13024380.42,3727311.74,-11911185.51,4330292.31&WIDTH=1200&HEIGHT=650&FORMAT=image/png&TIME=2026-12-20",
+          "sha256": "57aaaebba91adb3e0901bee0c4e610ec497b90e995704b158bee8e5fe0a93718",
+          "metricSha256": "1a65449b3c8264402a77620a687bfe6d59c742b43680d4f5bc8f32d56f4d5a8f",
+          "validPixels": 61692,
+          "highPixels": 42312,
+          "totalPixels": 780000,
+          "coverage": 7.91,
+          "metric": 68.59
+        },
+        {
+          "date": "2026-12-27",
+          "image": "earth/desert-2026-12-27-b0add4d1.jpg",
+          "url": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:3857&BBOX=-13024380.42,3727311.74,-11911185.51,4330292.31&WIDTH=1200&HEIGHT=650&FORMAT=image/jpeg&TIME=2026-12-27",
+          "metricUrl": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_Cloud_Top_Height_Day&STYLES=&SRS=EPSG:3857&BBOX=-13024380.42,3727311.74,-11911185.51,4330292.31&WIDTH=1200&HEIGHT=650&FORMAT=image/png&TIME=2026-12-27",
+          "sha256": "b0add4d10bf6c42a3a9ec3d9d64fbe52394fa0f0e693487fd6c4c7ea26d6bc80",
+          "metricSha256": "f8d303bc17b9568b65451a93b5d2bfab85cabb52714376218532dffc049739c1",
+          "validPixels": 16236,
+          "highPixels": 1647,
+          "totalPixels": 780000,
+          "coverage": 2.08,
+          "metric": 10.14
+        }
+      ]
+    },
+    {
+      "id": "lakes",
+      "name": "Great Lakes",
+      "sector": "Weather",
+      "context": "Compare cloud patterns over the lakes. Check station observations for precipitation and temperature.",
+      "bbox": [
+        -93.0,
+        40.275133,
+        -77.0,
+        46.561393
+      ],
+      "frames": [
+        {
+          "date": "2026-12-20",
+          "image": "earth/lakes-2026-12-20-401ca248.jpg",
+          "url": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:3857&BBOX=-10352712.64,4906004.81,-8571600.79,5870773.73&WIDTH=1200&HEIGHT=650&FORMAT=image/jpeg&TIME=2026-12-20",
+          "metricUrl": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_Cloud_Top_Height_Day&STYLES=&SRS=EPSG:3857&BBOX=-10352712.64,4906004.81,-8571600.79,5870773.73&WIDTH=1200&HEIGHT=650&FORMAT=image/png&TIME=2026-12-20",
+          "sha256": "401ca248c7d8ab629f46e0f25f1cd6bbf6e9f7ba6bc3ddb95d763e773e05bc2e",
+          "metricSha256": "aeae4cf4616cf997631d2cfcc1a7a65be067080f524e721753b0a69c43aa37a7",
+          "validPixels": 623529,
+          "highPixels": 72134,
+          "totalPixels": 780000,
+          "coverage": 79.94,
+          "metric": 11.57
+        },
+        {
+          "date": "2026-12-27",
+          "image": "earth/lakes-2026-12-27-92a6d3b4.jpg",
+          "url": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:3857&BBOX=-10352712.64,4906004.81,-8571600.79,5870773.73&WIDTH=1200&HEIGHT=650&FORMAT=image/jpeg&TIME=2026-12-27",
+          "metricUrl": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=VIIRS_NOAA20_Cloud_Top_Height_Day&STYLES=&SRS=EPSG:3857&BBOX=-10352712.64,4906004.81,-8571600.79,5870773.73&WIDTH=1200&HEIGHT=650&FORMAT=image/png&TIME=2026-12-27",
+          "sha256": "92a6d3b49d3cf96fc6b4039ff554eecd0b435584dba0c95cda54331a9b17cb06",
+          "metricSha256": "842acc7203217fa1344ff06a920acd8a379bfaa2139a3526126abb751668166c",
+          "validPixels": 414745,
+          "highPixels": 30781,
+          "totalPixels": 780000,
+          "coverage": 53.17,
+          "metric": 7.42
+        }
+      ]
+    }
+  ]
+}
