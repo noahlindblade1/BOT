@@ -167,7 +167,7 @@ export function arbScreen(events,s) {
 function simulate(events,s,until=Infinity) {
   const pending=[],trades=[],curve=[],cats=new Map()
   let equity=s.bankroll,exposure=0,peak=equity,expected=equity,maxDrawdown=0,maxOpen=0,wins=0
-  const mark=time=>curve.push({time,equity,drawdown:1-equity/peak,expected,wins})
+  const mark=time=>curve.push({time,equity,drawdown:1-equity/peak,expected,wins,count:trades.length})
   if(events.length)mark(events[0].at)
   function settle(before) {
     while(pending.length&&ms(pending[0].r.settled)<before) {
