@@ -4,7 +4,7 @@ import {privateBundle} from './report.mjs'
 const host='127.0.0.1',port=8787
 const assets={'/replication.json':'application/json','/glass.svg':'image/svg+xml','/sweep.json':'application/json','/audit.json':'application/json','/':'text/html','/index.html':'text/html','/style.css':'text/css','/app.mjs':'text/javascript',
   '/engine.mjs':'text/javascript','/inter.woff2':'font/woff2','/report.json':'application/json'}
-for(const name of ['spot','weather','maker','orbital','filings','tape','season'])assets['/'+name+'.json']='application/json'
+for(const name of ['spot','weather','maker','orbital','filings','tape','target','season'])assets['/'+name+'.json']='application/json'
 assets['/desk.css']='text/css'
 assets['/desk.mjs']='text/javascript'
 if (process.send) process.once('disconnect', () => process.exit(0))

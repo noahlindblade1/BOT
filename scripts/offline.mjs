@@ -8,7 +8,7 @@ const {history,prior,scan}=privateBundle()
 if(!history)throw Error('Run python scripts/history.py before building a private report')
 const report=JSON.parse(read('docs/report.json'))
 const data={history,prior,scan,comparisons:report.robustness}
-for(const name of ['audit','sweep','replication','spot','weather','maker','orbital','filings','tape','season','team']){
+for(const name of ['audit','sweep','replication','spot','weather','maker','orbital','filings','tape','target','season','team']){
   try{data[name]=JSON.parse(read('docs/'+name+'.json'))}catch(e){if(e.code!=='ENOENT')throw e}
 }
 for(const area of data.orbital?.regions||[])for(const frame of area.frames){
@@ -23,8 +23,8 @@ const start='window.privateResearch='+JSON.stringify(data).replaceAll('<','\\u00
 const code=start+'const {backtest,dailyRange,research,models,defaults,validate}=(()=>{\n'+source+'\nreturn {backtest,dailyRange,research,models,defaults,validate}})();\n'+app
 const html=read('docs/index.html').replace(/<link rel="modulepreload"[^>]+>/g,'')
  .replace('<link rel="stylesheet" href="./style.css">',()=>'<style>'+css+'</style>')
- .replace('<link rel="stylesheet" href="./desk.css?v=agents4">',()=>'<style>'+read('docs/desk.css')+'</style>')
- .replace('<script type="module" src="./app.mjs?v=agents4"></script>',()=>'<script type="module">'+code+'</script>')
+ .replace('<link rel="stylesheet" href="./desk.css?v=windows6">',()=>'<style>'+read('docs/desk.css')+'</style>')
+ .replace('<script type="module" src="./app.mjs?v=windows6"></script>',()=>'<script type="module">'+code+'</script>')
  .replace('</body>',()=>'<template id="font-license">'+(read('docs/Inter-LICENSE.txt')+read('docs/RareUI-LICENSE.txt')+read('docs/MagicUI-LICENSE.txt')).replaceAll('<','&lt;')+'</template></body>')
 writeFileSync(resolve(dir,'Market-Lab.html'),html)
 console.log('Private report saved to dist/Market-Lab.html')

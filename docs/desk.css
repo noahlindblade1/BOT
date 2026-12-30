@@ -188,8 +188,6 @@ nav a small{display:none}
 .fund .line{display:grid;gap:3px;margin:0;padding:6px 0;border:0;font-size:11px}
 .fund .line strong{font-size:13px}
 .fund .line span{white-space:nowrap}
-.fund .line:nth-last-child(3) span{font-size:0}
-.fund .line:nth-last-child(3) span:after{content:"Committed";font-size:11px}
 .infoBar{margin-top:2px}
 .fund .infoBar button{min-height:31px}
 }
@@ -211,3 +209,27 @@ nav a small{display:none}
 #agentLog td:last-child{grid-column:3/-1;text-align:right}#agentLog td:nth-child(4){grid-column:1/3;align-self:center}
 }
 @media(max-width:380px){.fund{padding:12px}.fund .line span,.fund .line:nth-last-child(3) span:after{font-size:10px}.agentJump>div{gap:3px}.agentJump>div:first-child{font-size:11px}.agentJump button.bare{font-size:11px}}
+
+.fund .line:first-of-type strong,.fund .track+.line strong{font-weight:700}
+.fund .line strong{white-space:nowrap}
+.scannerPulse{padding:22px 25px}
+.scannerPulse>.row{gap:8px;flex-wrap:wrap}
+.scannerPulse .link{font-weight:560;font-size:13px}
+.pulseGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0;gap:18px}
+.pulseGrid>div{display:grid;align-content:start;gap:2px}
+.pulseGrid>div+div{padding-left:22px;border-left:1px solid var(--line)}
+.pulseGrid small,.pulseGrid span{font-size:12px;color:var(--gray)}
+.pulseGrid b{font-size:clamp(17px,1.6vw,24px);letter-spacing:-.04em;font-weight:600}
+.scannerPulse details{border-top:1px solid var(--line);padding-top:12px}
+.scannerPulse summary{cursor:pointer;font-size:13px;font-weight:560;color:var(--accent)}
+.scannerPulse .scroll{margin:16px -8px 0}
+.scannerPulse p{font-size:13px}
+.categoryCounts{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:900px){
+ .pulseGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .pulseGrid>div+div{padding-left:0;border-left:none}
+}
+@media(max-width:830px){
+ .fund .line strong{text-align:left}.fundValue small{font-size:11px}
+ .scannerPulse{padding:16px}.pulseGrid span{font-size:11px}
+}

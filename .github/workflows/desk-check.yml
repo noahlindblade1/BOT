@@ -1,0 +1,21 @@
+name: Dashboard check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['docs/desk.mjs', 'docs/desk.css', 'docs/app.mjs', 'docs/index.html', 'tests/desk_ui.py', '.github/workflows/desk-check.yml']
+permissions:
+  contents: read
+jobs:
+  desk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check PC and mobile layouts with a simulated ledger
+        run: |
+          python3 -m venv /tmp/desk
+          /tmp/desk/bin/python -m pip install -q playwright==1.57.0
+          /tmp/desk/bin/python tests/desk_ui.py

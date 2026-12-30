@@ -1,4 +1,4 @@
-import {workbench} from './desk.mjs?v=agents4'
+import {workbench} from './desk.mjs?v=windows6'
 import {backtest,dailyRange,research,models,defaults,validate} from './engine.mjs'
 
 const $=x=>document.querySelector(x), main=$('#main'), dialog=$('#dialog')
@@ -419,7 +419,7 @@ async function init(){
   await loading
   if(extra)segment='extra'
   studiesReady=true
-  if(tab!=='agents'||window.privateResearch||!$('.portfolio'))render()
+  if(!dialog.open||!$('.portfolio'))render()
 }
 init().catch(e=>{failedResearch=true;if(tab==='agents')return;main.innerHTML=`<section class="box empty"><p>Report unavailable. ${esc(e.message)}</p>${fileBtn()}</section>`})
 
