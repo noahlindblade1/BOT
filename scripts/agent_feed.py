@@ -11,6 +11,8 @@ from decimal import Decimal
 import json
 import re
 import sys
+import time
+from urllib.error import HTTPError
 
 if __package__:
     from . import forward as f
@@ -205,6 +207,21 @@ def exits(tickers, fetch, clock):
                 errors=errors)
 
 
+def retry_get(path, **params):
+    for attempt in range(2):
+        try:
+            return f.get(path, **params)
+        except HTTPError as exc:
+            delay = exc.headers.get("Retry-After", "2")
+            if attempt or exc.code not in (408, 429, 500, 502, 503, 504) or not delay.isdigit() or int(delay) > 5:
+                raise
+            time.sleep(max(1, int(delay)))
+        except (OSError, ValueError):
+            if attempt:
+                raise
+            time.sleep(.7)
+
+
 def read(request, fetch=f.get, clock=f.CLOCK):
     tickers = request.get("open", []) if isinstance(request, dict) else None
     if (not isinstance(tickers, list) or len(tickers) > 1000
@@ -216,16 +233,25 @@ def read(request, fetch=f.get, clock=f.CLOCK):
         raise ValueError("Invalid exit targets")
     if request.get("exitsOnly"):
         return exits(target, fetch, clock)
-    marks, settled, errors = portfolio(tickers, fetch, clock)
+    network = fetch is f.get
+    load = retry_get if network else fetch
+    if not network:
+        marks, settled, errors = portfolio(tickers, load, clock)
     slot = clock()
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        mapping = pool.submit(listings, slot, fetch)
-        snap = f.snapshot(slot, fetch)
-        try:
-            markets = mapping.result()
-        except Exception:
-            markets = {}  # Optional map metadata never blocks valid weather signals.
-    # Run after weather collection to avoid consuming a short-lived bid during a long scan.
+    if request.get("marksOnly"):
+        markets = {}
+        snap = dict(confirmed=[], errors=["Signal collection timed out"], eligible=[], quotes=[])
+    else:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            mapping = pool.submit(listings, slot, load)
+            snap = f.snapshot(slot, load)
+            try:
+                markets = mapping.result()
+            except Exception:
+                markets = {}
+    if network:
+        marks, settled, errors = portfolio(tickers, load, clock)
+    mark_errors = list(errors)
     result = exits(set(target) - set(settled), fetch, clock)
     now = result["asOf"]
     quotes = []
@@ -251,7 +277,7 @@ def read(request, fetch=f.get, clock=f.CLOCK):
                            bid=q["bid"], size=min(q["depth"], q["bookDepth"]), close=q["close"],
                            at=q["bookAt"], observed=q["observed"], p=q["p"], reason=reason))
     return dict(asOf=now, stations=len(snap["eligible"]), books=len(snap["quotes"]), quotes=quotes,
-                exitErrors=result["errors"],
+                exitErrors=result["errors"], markErrors=mark_errors, signalErrors=snap["errors"],
                 marks=marks, settled=settled, errors=errors, markets=markets, exitBooks=result["exitBooks"])
 
 

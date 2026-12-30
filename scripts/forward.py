@@ -1,6 +1,7 @@
 """Local forward observation study. Public GET requests only. No real orders."""
 
 import argparse
+import gzip
 from datetime import datetime, timezone
 from decimal import Decimal
 from email.utils import parsedate_to_datetime
@@ -51,10 +52,12 @@ def get(path, **params):
         headers={
             "User-Agent": "MarketLab/1.0 (public weather research, github.com/noahlindblade1/BOT)",
             "Cache-Control": "no-cache",
+            "Accept-Encoding": "gzip",
         },
     )
     with urlopen(request, timeout=15) as r:
-        payload = json.load(r)
+        raw = r.read()
+        payload = json.loads(gzip.decompress(raw) if r.headers.get("Content-Encoding") == "gzip" else raw)
         stamp = int(parsedate_to_datetime(r.headers["Date"]).timestamp())
     at = CLOCK()
     if not -2 <= at - stamp <= (600 if path == "metar" else 25):

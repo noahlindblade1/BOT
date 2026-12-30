@@ -236,3 +236,14 @@ test('one cent below the exit threshold holds, exactly 10% after both fees sells
   assert.equal(exact.reviews[0].proceeds,66)
   assert.equal(exact.reviews[0].fee,2)
 })
+
+test('a signal-only timeout cannot freeze a separately verified exit',()=>{
+  const problem=['Station unavailable']
+  const f=exitFeed(10,{},{errors:problem,signalErrors:problem,markErrors:[],quotes:[sample]})
+  const out=run(f,legacy())
+  assert.equal(out.accounts[1].sold,1)
+  assert.equal(out.reviews.find(x=>x.decision==='Buy'&&x.at===f.asOf),undefined)
+  for(const problemFeed of [{...f,markErrors:['bad']},{...f,signalErrors:['mismatch']}]){
+    assert.equal(run(problemFeed,legacy()).accounts[1].sold,0)
+  }
+})

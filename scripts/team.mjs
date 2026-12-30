@@ -105,6 +105,7 @@ function review(a,q,f,now){
   steps.push(vote('CEO',!block,block?`Pass · ${block.role} · ${block.text}`:`Paper buy ${order.qty} YES · ${usd(order.cost)} all in.`))
   const record=entry(f.asOf,a,q,block?'Pass':'Buy',steps)
   if(!block){
+    Object.assign(record,order,{side:'YES',forecast:q.p})
     a.cash-=order.cost
     a.positions.push({ticker:q.ticker,event:q.event,title:record.title,at:f.asOf,close:q.close,
       mark:q.bid,markAt:q.at,stale:false,...order})
@@ -122,7 +123,7 @@ export function step(state,feed,now=Math.floor(Date.now()/1000)){
     throw new Error('Stale or invalid paper snapshot')
   if(feed.asOf<=next.asOf||feed.asOf<last)return next
   Object.assign(next,{asOf:feed.asOf,cycles:next.cycles+1,stations:feed.stations,books:feed.books,
-    signals:feed.quotes.length,errors:feed.errors.map(String),exitErrors:(feed.exitErrors||[]).map(String)})
+    signals:feed.quotes.length,markErrors:feed.markErrors??feed.errors,signalErrors:feed.signalErrors??[],errors:feed.errors.map(String),exitErrors:(feed.exitErrors||[]).map(String)})
   const log=[]
   for(const a of next.accounts){
     settle(a,feed,log)
@@ -133,17 +134,20 @@ export function step(state,feed,now=Math.floor(Date.now()/1000)){
   // Retain a separate, bounded series of fully marked balances for close-to-close P&L.
   // Skip incomplete scans and keep daily boundary data for local runs too.
   next.checkpoints??=[]
-  if(!next.errors.length&&next.accounts.every(a=>!a.staleMarks)){
+  if(!next.markErrors.length&&next.accounts.every(a=>!a.staleMarks)){
     const point={at:feed.asOf,accounts:next.accounts.map(({id,equity,realized})=>({id,equity,realized}))}
     if(Math.floor(next.checkpoints.at(-1)?.at/900)===Math.floor(point.at/900))
       next.checkpoints.pop()
     next.checkpoints=[...next.checkpoints.slice(-191),point]
   }
   const count=d=>log.filter(r=>r.decision===d).length
-  const net=next.accounts.map(a=>a.name+' '+usd(a.realized)).join(', ')
+  const net=next.accounts.map(a=>{
+    const valid=!next.markErrors.length&&!a.staleMarks
+    return a.name+' '+(valid?usd(a.equity-START):'unavailable')
+  }).join(', ')
   const warning=next.errors.length?'Data issue. ':next.accounts.some(a=>a.staleMarks)?'Stale marks. ':''
   next.brief=`Paper only. ${warning}Bought ${count('Buy')}, passed ${count('Pass')}, sold ${count('Sell')}, settled ${count('Settled')}. `+
-    `${next.accounts.reduce((n,a)=>n+a.positions.length,0)} open. Realized P&L | ${net}.`
+    `${next.accounts.reduce((n,a)=>n+a.positions.length,0)} open. P&L since launch | ${net}.`
   next.reviews=[...log.reverse(),...next.reviews].slice(0,240)
   return next
 }
@@ -188,7 +192,10 @@ function sales(a,f,now,log,last,fast){
     h.requiredBid=requiredBid(h.qty,h.cost)
     h.bidSize=null
   }
-  if(!Array.isArray(f.errors)||f.errors.length||f.exitErrors?.length)return
+  const marks=f.markErrors??f.errors
+  if(!Array.isArray(marks)||marks.length||!Array.isArray(f.errors)||f.exitErrors?.length)return
+  if(f.errors.length&&(!Array.isArray(f.signalErrors)||f.errors.length!==f.signalErrors.length||
+    !f.errors.every((e,i)=>e===f.signalErrors[i])))return
   a.positions=a.positions.filter(h=>{
     const b=f.exitBooks?.[h.ticker]
     if(Object.hasOwn(f.settled||{},h.ticker)||!int(h.close)||now>=h.close||

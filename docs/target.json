@@ -1,0 +1,404 @@
+{
+  "contracts": 6756,
+  "events": 1135,
+  "categories": {
+    "Economics": 669,
+    "Science and Technology": 142,
+    "Entertainment": 777,
+    "Politics": 567,
+    "Commodities": 1383,
+    "Crypto": 213,
+    "Financials": 819,
+    "Elections": 1,
+    "Climate and Weather": 2185
+  },
+  "start": 1796428800,
+  "split": 1797292800,
+  "end": 1798545600,
+  "models": [
+    {
+      "model": "Price bands",
+      "validation": {
+        "trades": 0,
+        "cost": 0,
+        "net": 0,
+        "roi": null,
+        "exits": 0,
+        "wins": 0,
+        "days": 0,
+        "lower": null,
+        "byCategory": {},
+        "stress": 0,
+        "stressTrades": 0
+      },
+      "later": {
+        "trades": 0,
+        "cost": 0,
+        "net": 0,
+        "roi": null,
+        "exits": 0,
+        "wins": 0,
+        "days": 0,
+        "lower": null,
+        "byCategory": {},
+        "stress": 0,
+        "stressTrades": 0
+      },
+      "passed": false
+    },
+    {
+      "model": "Category bands",
+      "validation": {
+        "trades": 13,
+        "cost": 1932,
+        "net": -1469,
+        "roi": -0.76035,
+        "exits": 2,
+        "wins": 2,
+        "days": 5,
+        "lower": -2347,
+        "byCategory": {
+          "Commodities": 13
+        },
+        "stress": -149,
+        "stressTrades": 1
+      },
+      "later": {
+        "trades": 19,
+        "cost": 2878,
+        "net": -1246,
+        "roi": -0.43294,
+        "exits": 8,
+        "wins": 8,
+        "days": 8,
+        "lower": -2267,
+        "byCategory": {
+          "Commodities": 19
+        },
+        "stress": -438,
+        "stressTrades": 9
+      },
+      "passed": false
+    },
+    {
+      "model": "Favorite tilt",
+      "validation": {
+        "trades": 29,
+        "cost": 22479,
+        "net": 1776,
+        "roi": 0.07901,
+        "exits": 22,
+        "wins": 27,
+        "days": 8,
+        "lower": -771,
+        "byCategory": {
+          "Climate and Weather": 20,
+          "Commodities": 2,
+          "Economics": 4,
+          "Financials": 3
+        },
+        "stress": 0,
+        "stressTrades": 0
+      },
+      "later": {
+        "trades": 57,
+        "cost": 44197,
+        "net": -4402,
+        "roi": -0.0996,
+        "exits": 35,
+        "wins": 44,
+        "days": 14,
+        "lower": -10282,
+        "byCategory": {
+          "Commodities": 9,
+          "Climate and Weather": 31,
+          "Financials": 6,
+          "Entertainment": 1,
+          "Economics": 4,
+          "Crypto": 6
+        },
+        "stress": 0,
+        "stressTrades": 0
+      },
+      "passed": false
+    },
+    {
+      "model": "Mean reversion",
+      "validation": {
+        "trades": 22,
+        "cost": 3106,
+        "net": -1279,
+        "roi": -0.41178,
+        "exits": 7,
+        "wins": 7,
+        "days": 8,
+        "lower": -2463,
+        "byCategory": {
+          "Economics": 7,
+          "Politics": 5,
+          "Financials": 2,
+          "Entertainment": 1,
+          "Climate and Weather": 6,
+          "Commodities": 1
+        },
+        "stress": -383,
+        "stressTrades": 12
+      },
+      "later": {
+        "trades": 38,
+        "cost": 7666,
+        "net": -271,
+        "roi": -0.03535,
+        "exits": 14,
+        "wins": 16,
+        "days": 11,
+        "lower": -3031,
+        "byCategory": {
+          "Economics": 9,
+          "Climate and Weather": 21,
+          "Politics": 4,
+          "Financials": 1,
+          "Entertainment": 1,
+          "Science and Technology": 2
+        },
+        "stress": -107,
+        "stressTrades": 32
+      },
+      "passed": false
+    },
+    {
+      "model": "Momentum",
+      "validation": {
+        "trades": 5,
+        "cost": 1574,
+        "net": -1005,
+        "roi": -0.6385,
+        "exits": 2,
+        "wins": 2,
+        "days": 2,
+        "lower": -1630,
+        "byCategory": {
+          "Economics": 2,
+          "Climate and Weather": 1,
+          "Financials": 2
+        },
+        "stress": -671,
+        "stressTrades": 2
+      },
+      "later": {
+        "trades": 18,
+        "cost": 8794,
+        "net": -706,
+        "roi": -0.08028,
+        "exits": 10,
+        "wins": 11,
+        "days": 10,
+        "lower": -3525,
+        "byCategory": {
+          "Economics": 5,
+          "Politics": 1,
+          "Financials": 1,
+          "Climate and Weather": 9,
+          "Science and Technology": 2
+        },
+        "stress": -1150,
+        "stressTrades": 18
+      },
+      "passed": false
+    }
+  ],
+  "calibration": [
+    {
+      "category": "*",
+      "band": 0,
+      "events": 292,
+      "adjustment": -0.0110841
+    },
+    {
+      "category": "*",
+      "band": 1,
+      "events": 150,
+      "adjustment": -0.0049265
+    },
+    {
+      "category": "*",
+      "band": 2,
+      "events": 118,
+      "adjustment": -0.0516667
+    },
+    {
+      "category": "*",
+      "band": 3,
+      "events": 119,
+      "adjustment": 0.0227698
+    },
+    {
+      "category": "*",
+      "band": 4,
+      "events": 142,
+      "adjustment": 0.0063066
+    },
+    {
+      "category": "*",
+      "band": 5,
+      "events": 139,
+      "adjustment": -0.0217296
+    },
+    {
+      "category": "*",
+      "band": 6,
+      "events": 122,
+      "adjustment": -0.0068721
+    },
+    {
+      "category": "*",
+      "band": 7,
+      "events": 115,
+      "adjustment": 0.0470741
+    },
+    {
+      "category": "*",
+      "band": 8,
+      "events": 149,
+      "adjustment": 0.0042505
+    },
+    {
+      "category": "*",
+      "band": 9,
+      "events": 293,
+      "adjustment": 0.0116664
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 0,
+      "events": 170,
+      "adjustment": -0.0226645
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 1,
+      "events": 82,
+      "adjustment": -0.0312255
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 2,
+      "events": 70,
+      "adjustment": -0.0683889
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 3,
+      "events": 76,
+      "adjustment": 0.0252344
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 4,
+      "events": 103,
+      "adjustment": -0.0033333
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 5,
+      "events": 99,
+      "adjustment": -0.0054202
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 6,
+      "events": 80,
+      "adjustment": -0.013125
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 7,
+      "events": 69,
+      "adjustment": 0.0669101
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 8,
+      "events": 81,
+      "adjustment": 0.0315347
+    },
+    {
+      "category": "Climate and Weather",
+      "band": 9,
+      "events": 170,
+      "adjustment": 0.0229364
+    },
+    {
+      "category": "Commodities",
+      "band": 0,
+      "events": 52,
+      "adjustment": 0.0097019
+    },
+    {
+      "category": "Commodities",
+      "band": 1,
+      "events": 40,
+      "adjustment": 0.054875
+    },
+    {
+      "category": "Commodities",
+      "band": 2,
+      "events": 34,
+      "adjustment": -0.0296296
+    },
+    {
+      "category": "Commodities",
+      "band": 3,
+      "events": 35,
+      "adjustment": 0.0265
+    },
+    {
+      "category": "Commodities",
+      "band": 4,
+      "events": 33,
+      "adjustment": 0.0595597
+    },
+    {
+      "category": "Commodities",
+      "band": 5,
+      "events": 33,
+      "adjustment": -0.085566
+    },
+    {
+      "category": "Commodities",
+      "band": 6,
+      "events": 35,
+      "adjustment": -0.0014242
+    },
+    {
+      "category": "Commodities",
+      "band": 7,
+      "events": 31,
+      "adjustment": 0.0142157
+    },
+    {
+      "category": "Commodities",
+      "band": 8,
+      "events": 40,
+      "adjustment": -0.0568611
+    },
+    {
+      "category": "Commodities",
+      "band": 9,
+      "events": 53,
+      "adjustment": -0.0076283
+    },
+    {
+      "category": "Economics",
+      "band": 0,
+      "events": 38,
+      "adjustment": 0.0045152
+    },
+    {
+      "category": "Economics",
+      "band": 9,
+      "events": 38,
+      "adjustment": -0.0045152
+    }
+  ]
+}

@@ -5,16 +5,18 @@ import {intervalSeconds,nextSlot} from './clock.mjs'
 import {step,exitStep} from './team.mjs'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
-const output='private/team.json'
+import {resolve} from 'node:path'
 const loop=process.argv.includes('--loop')
 const cloud=process.argv.includes('--hosted')
 const seconds=intervalSeconds(process.env.MARKET_LAB_INTERVAL)
-mkdirSync('private',{recursive:true,mode:0o700})
+const dir=cloud&&process.env.MARKET_LAB_STATE_DIR?resolve(process.env.MARKET_LAB_STATE_DIR):'private'
+const output=resolve(dir,'team.json')
+mkdirSync(dir,{recursive:true,mode:0o700})
 const quick=process.argv.includes('--exits-only')
 if(quick&&(loop||cloud))throw Error('A single exit check requires a local ledger')
 let watching=false
 async function run(exitsOnly=false){
-  const lock='private/team.lock'
+  const lock=resolve(dir,'team.lock')
   const file=openSync(lock,'wx',0o600)
   try{
     writeFileSync(file,String(process.pid))
@@ -24,11 +26,50 @@ async function run(exitsOnly=false){
     const target=[...new Set(state?.accounts.find(a=>a.id==='target')?.positions.map(p=>p.ticker)||[])]
     watching=target.length>0
     if(exitsOnly&&!watching)return
-    const feed=JSON.parse(execFileSync(process.env.PYTHON||'python3',['scripts/agent_feed.py'],{
-      input:JSON.stringify({open:exitsOnly?target:tickers,target,exitsOnly}),encoding:'utf8',timeout:exitsOnly?12000:55000,killSignal:'SIGKILL',maxBuffer:2**22,
+    const startedAt=Math.floor(Date.now()/1000)
+    const runner=cloud?(process.env.MARKET_LAB_RUNNER==='windows'?'windows':'github'):'local'
+    // A healthy PC takes priority over queued Actions jobs. The publish step also checks the parent.
+    if(runner==='github'&&state.runner==='windows'&&state.startedAt>startedAt-420&&state.startedAt<=startedAt){
+      console.log('Windows runner active, skipping backup.')
+      return
+    }
+    const call=(script,req,timeout)=>JSON.parse(execFileSync(process.env.PYTHON||'python3',['scripts/'+script+'.py'],{
+      input:JSON.stringify(req),encoding:'utf8',timeout,killSignal:'SIGKILL',maxBuffer:2**22,
       env:{...process.env,PYTHONIOENCODING:'utf-8'}
     }))
+    let radar
+    if(!exitsOnly){
+      try{
+        radar=call('radar',{previous:state?.radar,budget:145},169000)
+      }catch{
+        radar={start:startedAt,asOf:null,venues:state?.radar?.venues||[],errors:['Discovery incomplete. Earlier coverage retained.'],pending:[]}
+      }
+    }
+    const request={open:exitsOnly?target:tickers,target,exitsOnly}
+    let feed
+    try{feed=call('agent_feed',request,exitsOnly?12000:64000)}
+    catch(error){
+      if(exitsOnly)throw error
+      feed=call('agent_feed',{...request,marksOnly:true},26000)
+    }
     const next=exitsOnly?exitStep(state,feed):step(state,feed)
+    if(!exitsOnly){
+      if(next.asOf<=Number(state?.asOf||0))throw Error('Clock did not advance')
+      radar.opportunities=[]
+      if(radar.pending.length){
+        try{radar=call('radar',{verify:radar},14000)}
+        catch{radar.verificationError=true}
+      }
+      delete radar.pending
+      next.runner=runner
+      next.startedAt=startedAt
+      next.radar=radar
+      next.recentScans=[...(state?.recentScans||[]).slice(-287),
+        {start:startedAt,at:next.asOf,runner,marks:!next.markErrors.length&&!next.accounts.some(a=>a.staleMarks),
+         signals:!next.errors.length,coverage:!!radar.asOf&&radar.venues.every(v=>!v.errors.length)}]
+      for(const v of radar.venues)console.log(v.venue,v.listed,'listings',v.quoted,'two-sided',v.complete?'end of catalog':'partial',v.errors)
+      console.log('Reconfirmed baskets:',radar.opportunities.length)
+    }
     if(exitsOnly&&next.exitAsOf===state.exitAsOf){
       console.warn('No fresh Target exit check available.')
       return
