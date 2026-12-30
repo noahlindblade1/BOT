@@ -1,0 +1,36 @@
+name: Windows scanner check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-check.yml'
+      - 'scripts/windows_runner.py'
+      - 'scripts/schedule.ps1'
+      - '*Market-Lab.cmd'
+      - 'tests/test_windows_runner.py'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify balances, update conflicts and worker isolation
+        run: python -m unittest discover -s tests -p test_windows_runner.py
+      - name: Verify interval with a temporary read-only task and remove it
+        run: python -c "from scripts.windows_runner import task; task('validate')"
+      - name: Read shared state and run one scan without publishing
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/windows_runner.py --dry-run
