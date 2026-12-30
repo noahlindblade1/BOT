@@ -25,6 +25,7 @@ class WindowsTests(unittest.TestCase):
             self.addCleanup(mock.stop)
 
     def test_single_put_to_ledger_only(self):
+        w.api.side_effect = [self.blob,dict(content=dict(path='team.json'),commit=dict(sha='new'))]
         w.run()
         self.assertEqual(w.api.call_count,2)
         self.assertEqual(w.api.call_args_list[0].args,(w.FILE+'?ref=paper-feed',))
@@ -55,10 +56,15 @@ class WindowsTests(unittest.TestCase):
             w.run()
         self.assertEqual(w.api.call_count,2)
 
+    def test_unconfirmed_does_not_retry(self):
+        w.api.side_effect = [self.blob,{}]
+        with self.assertRaises(RuntimeError):
+            w.run()
+        self.assertEqual(w.api.call_count,2)
+
     def test_identity_and_ledger(self):
         for change in ({'id':'lab'},{'cash':1.5},{'equity':False}):
             bad=copy.deepcopy(self.before)
             bad['accounts'][0].update(change)
             with self.assertRaises(ValueError):
                 w.verify(bad)
-

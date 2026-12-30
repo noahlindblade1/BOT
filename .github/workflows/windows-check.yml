@@ -7,6 +7,7 @@ on:
       - '.github/workflows/windows-check.yml'
       - 'scripts/windows_runner.py'
       - 'scripts/schedule.ps1'
+      - 'scripts/python-path.cmd'
       - '*Market-Lab.cmd'
       - 'tests/test_windows_runner.py'
 permissions:
@@ -25,6 +26,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify launcher and dependencies without installing a task
+        shell: cmd
+        run: call Install-Market-Lab.cmd --verify
       - name: Verify balances, update conflicts and worker isolation
         run: python -m unittest discover -s tests -p test_windows_runner.py
       - name: Verify interval with a temporary read-only task and remove it
@@ -33,4 +37,10 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/windows_runner.py --dry-run
+        run: |
+          $python = (Get-Command python.exe).Source
+          $background = Join-Path (Split-Path $python) 'pythonw.exe'
+          $worker = Start-Process -FilePath $background -ArgumentList 'scripts\windows_runner.py --dry-run' -Wait -PassThru
+          Get-Content private\windows-runner.log
+          if ($worker.ExitCode -ne 0) { throw 'Background scan failed' }
+          if (!(Select-String -Path private\windows-runner.log -Pattern 'Preview only\. [1-9]')) { throw 'No live coverage in Windows check' }

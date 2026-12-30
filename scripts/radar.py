@@ -216,4 +216,3 @@ if __name__=='__main__':
     if 'verify' in req:result=verify_hits(req['verify'])
     else:result=sweep(req.get('previous',{}),req.get('budget',158))
     print(json.dumps(result,separators=(',',':'),allow_nan=False))
-

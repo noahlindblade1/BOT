@@ -6,16 +6,22 @@ echo The task updates only the public simulation in BOT on GitHub.
 echo This never connects to an exchange account. Keep this folder after setup.
 echo.
 set "NEEDS="
-python -c "import sys;sys.exit(sys.version_info < (3,10))" >nul 2>&1 || set "NEEDS=Python.Python.3.12"
+call scripts\python-path.cmd
+if not defined MLPY set "NEEDS=Python.Python.3.12"
 node -e "process.exit(Number(process.versions.node.split('.')[0]) < 22 ? 1 : 0)" >nul 2>&1 || set "NEEDS=%NEEDS% OpenJS.NodeJS.LTS"
 where gh.exe >nul 2>&1 || set "NEEDS=%NEEDS% GitHub.cli"
+if /i "%~1"=="--verify" goto verify
 if defined NEEDS goto dependencies
-python scripts\windows_runner.py --install
+%MLPY% scripts\windows_runner.py --install
 if errorlevel 1 goto error
 echo See private\windows-runner.log for progress.
 echo To stop future PC scans run Remove-Market-Lab.cmd.
 pause
 exit /b 0
+:verify
+if defined NEEDS exit /b 2
+%MLPY% scripts\windows_runner.py --help
+exit /b %errorlevel%
 :dependencies
 echo Required packages to add or update: %NEEDS%
 where winget.exe >nul 2>&1 || goto manual

@@ -245,6 +245,11 @@ def read(request, fetch=f.get, clock=f.CLOCK):
         with ThreadPoolExecutor(max_workers=1) as pool:
             mapping = pool.submit(listings, slot, load)
             snap = f.snapshot(slot, load)
+            if network and snap.get("errors"):
+                # Public state must not include local OS, file path or proxy error details.
+                snap["errors"] = ["Weather signal unavailable (" +
+                                  (match.group(1) if (match := re.match(r"Feed unavailable: ([A-Za-z]{1,48})", str(error))) else "refresh") + ")"
+                                  for error in snap["errors"]]
             try:
                 markets = mapping.result()
             except Exception:

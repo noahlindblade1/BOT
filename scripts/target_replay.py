@@ -150,4 +150,3 @@ if __name__=='__main__':
     report=run(json.loads((ROOT/'data/target.json').read_text()))
     (ROOT/'docs/target.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
     for r in report['models']:print(r['model'],r['passed'],r['validation'],r['later'])
-

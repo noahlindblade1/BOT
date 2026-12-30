@@ -108,8 +108,10 @@ def run(dry=False):
     if not dry:
         identity = dict(name='Market Lab', email='market-lab@users.noreply.github.com')
         # Update only the file version we read. Never merge, retry or force a stale write.
-        api(FILE, dict(message='Refresh shared scanner', branch=BRANCH, sha=sha, author=identity, committer=identity,
-                       content=base64.b64encode(raw).decode()))
+        result = api(FILE, dict(message='Refresh shared scanner', branch=BRANCH, sha=sha,
+                                author=identity, committer=identity, content=base64.b64encode(raw).decode()))
+        if result.get('content',{}).get('path') != 'team.json' or not result.get('commit',{}).get('sha'):
+            raise RuntimeError('Publication unconfirmed. Check GitHub. No retry.')
     if dry:
         log('Scan diagnostics: ' + str([(v['venue'],v['listed'],v['complete'],v['errors']) for v in after['radar']['venues']])[:320])
     log(('Preview only. ' if dry else 'Published. ') +
@@ -195,4 +197,3 @@ if __name__ == '__main__':
         safe = str(e) if type(e) in (ValueError,RuntimeError) else type(e).__name__
         log('Stopped: '+safe[:150]+'. Check internet, dependencies, clock and GitHub CLI sign-in.')
         sys.exit(1)
-

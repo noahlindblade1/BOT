@@ -65,4 +65,3 @@ class Coverage(unittest.TestCase):
         self.assertGreater(check('0.60',10,4)['net'],0)
         for args in [('0.60',9,0),('0.59',10,0),('0.60',10,16)]:
             self.assertIsNone(check(*args))
-

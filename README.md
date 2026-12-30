@@ -2,11 +2,17 @@
 
 [Open the dashboard](https://noahlindblade1.github.io/BOT/) · [Data and sampling](data/README.md) · [Parameter search](scripts/sweep.md) · [Independent audit](scripts/audit.md) · [Separate archive check](scripts/extension.md)
 
-Market Lab is a paper prediction-market bot. It scans public Kalshi and Polymarket US listings, checks conditional arbitrage, simulates directional Kalshi trades, and keeps a local journal. It uses no keys, connects to no brokerage account and cannot place real orders.
+Market Lab is a paper prediction-market bot. It scans public Kalshi and Polymarket US listings, checks conditional arbitrage, simulates directional Kalshi trades, and keeps a local journal. The Windows publisher uses GitHub CLI sign-in. No brokerage account or real order submission is involved.
 
 ## [Bots · Paper trading](https://noahlindblade1.github.io/BOT/docs/#agents)
 
-Three rule-based portfolios start at $10,000 apiece. Stable prioritizes capital preservation, Target aims for a 10% gain, and Lab tests the 15-minute weather rule. Expand **Trace** to inspect each proposal from the CFO through the analyst, quant, skeptic and CEO. The [shared ledger](https://github.com/noahlindblade1/BOT/tree/paper-feed) updates via [hourly GitHub Actions](https://github.com/noahlindblade1/BOT/actions/workflows/agents.yml). Check the UTC timestamp for delays. The [guide](scripts/team.md) covers limits, local accounts and private notifications. This experiment is separate from the $500 historical and prospective studies.
+**[Windows setup and troubleshooting](scripts/windows.md)** · [Download ZIP](https://github.com/noahlindblade1/BOT/archive/refs/heads/main.zip) · [Scan history](https://github.com/noahlindblade1/BOT/tree/paper-feed)
+
+Extract the ZIP to a permanent Windows folder. Double-click `Install-Market-Lab.cmd`, install any missing programs and sign in with GitHub. Keep the PC awake, online and signed in. After 10 minutes, run `Check-Market-Lab.cmd`. The Bots scan monitor shows the actual publisher, Arizona start times and catalog progress. [GitHub Actions](https://github.com/noahlindblade1/BOT/actions/workflows/agents.yml) provides a best-effort backup. `Remove-Market-Lab.cmd` removes only the PC task.
+
+Three rule-based portfolios start at $10,000 each. Stable prioritizes capital preservation. Target requires 10% expected net return per trade and a 10% net take-profit bid. Lab studies a 15-minute weather rule. **Trace** explains each decision. The [guide](scripts/team.md) covers limits and private notifications.
+
+The shared scanner checks non-sports listings on Kalshi and Polymarket US. It rechecks eligible Kalshi baskets for depth and net proceeds. Directional entries still use weather data. [Five new forecasts](scripts/target.md) were replayed across 6,756 contracts. None passed the two-period screen. These independent simulations are separate from the $500 research studies.
 
 ## Research desk
 
